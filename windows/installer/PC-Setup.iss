@@ -49,7 +49,6 @@ Source: "..\Setup.ps1"; DestDir: "{app}\windows"; Flags: ignoreversion
 Source: "..\Install-Updates.ps1"; DestDir: "{app}\windows"; Flags: ignoreversion
 Source: "..\Install-Drivers.ps1"; DestDir: "{app}\windows"; Flags: ignoreversion
 Source: "..\Invoke-SilentInstaller.ps1"; DestDir: "{app}\windows"; Flags: ignoreversion
-Source: "..\Set-PCName.ps1"; DestDir: "{app}\windows"; Flags: ignoreversion
 Source: "..\Install-Apps.ps1"; DestDir: "{app}\windows"; Flags: ignoreversion
 Source: "..\Configure-Memory.ps1"; DestDir: "{app}\windows"; Flags: ignoreversion
 Source: "..\Configure-Desktop.ps1"; DestDir: "{app}\windows"; Flags: ignoreversion

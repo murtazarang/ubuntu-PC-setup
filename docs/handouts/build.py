@@ -74,9 +74,9 @@ def page(name, pc):
         ("The problem stays", "Install the PC again. Use the steps below."),
     ]
     return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>{name}</title><style>{STYLE}</style></head><body>
+<html lang="en"><head><meta charset="utf-8"><title>Welcome to your PC</title><style>{STYLE}</style></head><body>
 <h1>Welcome to your PC</h1>
-<p>Your PC is ready to use. The name of this PC is <b>{name}</b>.</p>
+<p>Your PC is ready to use.</p>
 
 <h2>What is on your PC</h2>
 <table>{rows(ready)}</table>

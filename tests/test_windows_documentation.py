@@ -28,7 +28,7 @@ class WindowsDocumentationTests(unittest.TestCase):
         setup = (ROOT / 'windows/Setup.ps1').read_text()
         scripts = re.findall(r"@\{ Script = '([\w-]+\.ps1)'", setup)
         self.assertEqual(scripts, [
-            'Install-Updates.ps1', 'Install-Drivers.ps1', 'Set-PCName.ps1', 'Install-Apps.ps1',
+            'Install-Updates.ps1', 'Install-Drivers.ps1', 'Install-Apps.ps1',
             'Initialize-DataDrive.ps1', 'Install-ZeusCast.ps1', 'Configure-Memory.ps1', 'Configure-Desktop.ps1',
             'Configure-Firefox.ps1', 'Configure-Chrome.ps1', 'Install-SignalRgbEffects.ps1',
             'Set-SignalRgbLayout.ps1', 'Install-MiniDisplay.ps1', 'Install-UnslothAI.ps1',

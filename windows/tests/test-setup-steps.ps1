@@ -1,7 +1,7 @@
 #Requires -Version 7.0
 #Requires -RunAsAdministrator
 # Runs the real Setup.ps1 from a temporary folder in which every step is a small stand-in.
-# Nothing is installed, renamed or restarted: Setup.ps1 only asks for a restart with its exit code.
+# Nothing is installed or restarted: Setup.ps1 only asks for a restart with its exit code.
 $ErrorActionPreference = 'Stop'
 $windows = Split-Path $PSScriptRoot -Parent
 $root = Join-Path ([IO.Path]::GetTempPath()) ('setup-steps-' + [guid]::NewGuid())
@@ -45,7 +45,7 @@ function Assert-Calls($Run, [string[]]$Expected, [string]$Case) {
 }
 function Get-Expected([string]$Hardware) {
     return @(
-        'Install-Updates', "Install-Drivers $Hardware", "Set-PCName $Hardware", 'Install-Apps'
+        'Install-Updates', "Install-Drivers $Hardware", 'Install-Apps'
         if ($Hardware -eq 'NvidiaDual') { 'Initialize-DataDrive NeverErase' }
         if ($Hardware -eq 'Intel') { 'Install-ZeusCast' }
         'Configure-Memory', 'Configure-Desktop', 'Configure-Firefox', 'Configure-Chrome', 'Install-SignalRgbEffects', "Set-SignalRgbLayout $Hardware"
@@ -62,7 +62,7 @@ try {
     $env:PCSETUP_TEST = $root
     Copy-Item -LiteralPath (Join-Path $windows 'Setup.ps1') -Destination $setup
     $scripts = @([regex]::Matches((Get-Content -LiteralPath $setup -Raw), "Script = '([\w-]+\.ps1)'") | ForEach-Object { $_.Groups[1].Value })
-    Assert-Steps ($scripts.Count -eq 14) "Setup.ps1 must list 14 steps, found $($scripts.Count)."
+    Assert-Steps ($scripts.Count -eq 13) "Setup.ps1 must list 13 steps, found $($scripts.Count)."
     foreach ($script in $scripts) { Set-Content -LiteralPath (Join-Path (Split-Path $setup) $script) -Value $standIn }
 
     # Each PC gets its own steps, in order; a finished setup that is started again checks all of them.
@@ -86,7 +86,7 @@ try {
     Assert-Steps ($run.Code -eq 0) 'A failed step must not end setup.'
     Assert-Steps ($run.Summary -like '*Ready:*Please check*- Chrome*Did not work:*- Apps*double-click the setup file again*') "The summary must name the failed step: $($run.Summary)"
     Assert-Steps ($run.Summary -notlike '*Continue as Guest*') 'Nobody can open an app that was not installed.'
-    Assert-Steps ((Get-Content -Raw (Join-Path $logs '04-Install-Apps-errors.log')).Contains('fixture failure')) 'The reason must be in the log folder.'
+    Assert-Steps ((Get-Content -Raw (Join-Path $logs '03-Install-Apps-errors.log')).Contains('fixture failure')) 'The reason must be in the log folder.'
     Set-Mode 'Install-Apps' 'ok'
     $run = Invoke-Setup 'Intel'
     Assert-Steps ($run.Calls -contains 'Install-Apps' -and $run.Summary -notlike '*Did not work*') 'The failed step must be tried again.'
@@ -96,14 +96,14 @@ try {
     Set-Mode 'Install-Drivers' 'fail'
     Set-Mode 'Install-Apps' 'restart'
     $run = Invoke-Setup 'NvidiaSingle'
-    Assert-Calls $run @('Install-Updates', 'Install-Drivers NvidiaSingle', 'Set-PCName NvidiaSingle', 'Install-Apps') 'A step that needs a restart'
+    Assert-Calls $run @('Install-Updates', 'Install-Drivers NvidiaSingle', 'Install-Apps') 'A step that needs a restart'
     Assert-Steps ($run.Code -eq 3010 -and -not $run.Summary) 'A restart must be asked for at once.'
     Assert-Steps (-not $run.State.Finished -and $run.State.Restarts['Install-Apps.ps1'] -eq 1) 'The restart must be remembered.'
     Set-Mode 'Install-Drivers' 'ok'
     Set-Mode 'Install-Apps' 'ok'
     $run = Invoke-Setup 'NvidiaSingle'
-    Assert-Calls $run @(Get-Expected 'NvidiaSingle' | Where-Object { $_ -notin 'Install-Updates', 'Set-PCName NvidiaSingle' }) 'Continuing after a restart'
-    Assert-Steps ($run.Code -eq 0 -and $run.Screen -like '*Step 1 of 12: Windows updates*already done*') 'Continuing must finish setup.'
+    Assert-Calls $run @(Get-Expected 'NvidiaSingle' | Where-Object { $_ -ne 'Install-Updates' }) 'Continuing after a restart'
+    Assert-Steps ($run.Code -eq 0 -and $run.Screen -like '*Step 1 of 11: Windows updates*already done*') 'Continuing must finish setup.'
 
     # Windows may ask for a restart forever; setup must not.
     foreach ($case in @(@{ Step = 'Install-Updates'; Limit = 5 }, @{ Step = 'Install-Drivers'; Limit = 2 })) {
@@ -120,20 +120,8 @@ try {
     Set-Content -LiteralPath $stateFile -Value '{ "Finished": fal'
     Assert-Calls (Invoke-Setup 'Intel') (Get-Expected 'Intel') 'Damaged progress'
 
-    # The PC name step, with the registry and the rename replaced
-    $NameFixture = @{}
-    function Get-ItemProperty { param($LiteralPath) return [pscustomobject]@{ ComputerName = $NameFixture.Current } }
-    function Rename-Computer { [CmdletBinding()] param($NewName, [switch]$Force) $NameFixture.New = $NewName }
-    foreach ($case in @(
-        @('DESKTOP-AB12CD3', 'NvidiaSingle', 'PC-3080'), @('WIN-1234', 'Intel', 'PC-B580'), @('PC', 'NvidiaDual', 'PC-3060'),
-        @('PC-3080', 'NvidiaSingle', ''), @('GAMING', 'Intel', ''), @('MYDESKTOP-1', 'Intel', ''), @('PCS', 'Intel', '')
-    )) {
-        $NameFixture.Current = $case[0]; $NameFixture.New = ''
-        & (Join-Path $windows 'Set-PCName.ps1') -Hardware $case[1] 6>$null
-        Assert-Steps ($NameFixture.New -ceq $case[2]) "$($case[0]) became '$($NameFixture.New)', expected '$($case[2])'."
-    }
     $global:LASTEXITCODE = 0
-    Write-Host 'Setup step tests passed: order, failures, continuing, restart limits, damaged progress and PC name. Nothing was installed, renamed or restarted.'
+    Write-Host 'Setup step tests passed: order, failures, continuing, restart limits and damaged progress. Nothing was installed or restarted.'
 } finally {
     $env:LOCALAPPDATA = $oldLocalAppData
     $env:Path = $oldPath

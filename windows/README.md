@@ -37,7 +37,6 @@ At the end a message tells you what is ready. Then do this yourself:
 
 It installs Firefox, Chrome, Spotify, VS Code, PowerToys, Everything, 7-Zip, Git, SignalRGB, the graphics card maker's app, and Unsloth Desktop with a Qwen4 model. FanControl, Mailspring and ArtCraft are not installed. It never installs a graphics driver itself, but Windows Update may.
 
-- **Name:** the PC becomes `PC-3080`, `PC-B580` or `PC-3060` at its next restart, but only if it still has a name that Windows made up.
 - **Shortcuts:** Win+F2 searches files and apps, Win+V shows what you copied before. The PowerToys tray menu can keep the PC awake.
 - **Local AI:** it runs on the PC and needs no account. To use one of its writing, science and education skills, mention it in your message, for example `@scientific-writing`. See [Local AI on Windows](../docs/unsloth-local-ai.md).
 - **Memory:** Windows memory (RAM) compression is turned on if it is off.

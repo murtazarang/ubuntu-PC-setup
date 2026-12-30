@@ -18,7 +18,6 @@ $steps = @(
     @{ Script = 'Install-Updates.ps1'; Name = 'Windows updates (can take long)'; Restarts = 5 }
     @{ Script = 'Install-Drivers.ps1'; Name = $driverApp; Arguments = "-Hardware $Hardware"
        Later = "If you like: open $driverApp and install the newest graphics driver." }
-    @{ Script = 'Set-PCName.ps1'; Name = 'Name of this PC'; Arguments = "-Hardware $Hardware" }
     @{ Script = 'Install-Apps.ps1'; Name = 'Apps'
        Later = 'Open SignalRGB once and choose "Continue as Guest".' }
     @{ Script = 'Initialize-DataDrive.ps1'; Name = 'Hard drive H:'; Arguments = '-NeverErase'; PC = 'NvidiaDual' }
