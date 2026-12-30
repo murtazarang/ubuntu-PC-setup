@@ -26,12 +26,10 @@ PCS = {
     },
 }
 
-RELEASE = "github.com/murtazarang/ubuntu-PC-setup/releases/latest"
-
 STYLE = """
 @page { size: Letter; margin: 10mm 15mm; }
 * { box-sizing: border-box; }
-body { font: 10.4pt/1.31 "Segoe UI", "Noto Sans", Arial, sans-serif; color: #111; margin: 0; }
+body { font: 10.4pt/1.29 "Segoe UI", "Noto Sans", Arial, sans-serif; color: #111; margin: 0; }
 h1 { font-size: 21pt; line-height: 1.1; margin: 0 0 1mm; }
 h2 { font-size: 12.5pt; margin: 3mm 0 1mm; border-bottom: 0.4mm solid #111; padding-bottom: 0.6mm; }
 p { margin: 0 0 1.4mm; }
@@ -39,10 +37,8 @@ ol, ul { margin: 0 0 1.6mm; padding-left: 6.5mm; }
 li { margin: 0 0 0.5mm; }
 table { width: 100%; border-collapse: collapse; }
 td { vertical-align: top; padding: 0.5mm 0; border-bottom: 0.15mm solid #bbb; }
-td:first-child { width: 52mm; font-weight: 600; padding-right: 3mm; }
+td:first-child { width: 53mm; font-weight: 600; padding-right: 3mm; }
 .warning { border: 0.5mm solid #111; padding: 1.6mm 3mm; margin: 0 0 2mm; }
-.help { margin-top: 3.6mm; }
-.line { display: inline-block; width: 98mm; border-bottom: 0.3mm solid #111; }
 """
 
 
@@ -57,12 +53,11 @@ def bullets(items):
 def page(name, pc):
     ready = [
         ("Internet", "Use <b>Firefox</b> or <b>Chrome</b>. They block most advertisements."),
-        ("Music", "Open <b>Spotify</b>. Sign in with your account."),
         ("AI assistant", "Double-click <b>Local AI (Qwen4)</b> on the desktop. Wait until the window opens. Type your question. Your chats stay on this PC."),
         ("Example texts for the AI", "Open <b>Documents</b>, then <b>AI</b>, then <b>prompts</b>. Copy a text into a new chat. One text is for an essay and one is for a website."),
         ("Other AI models", "Double-click <b>Unsloth</b> on the desktop. Usually, you do not need this."),
         ("Lights", "The lights show a slow blue and pink wave. Open <b>SignalRGB</b> to change them."),
-        ("Search", "Push the <b>Windows</b> key and <b>F2</b>. Type the name of a file or a program."),
+        ("Search", "Push the <b>Windows</b> key and <b>F2</b>. Type the name of a file or a program. This is like <b>Spotlight</b> on an Apple MacBook."),
         *pc["ready"],
     ]
     expect = [
@@ -76,6 +71,7 @@ def page(name, pc):
     problems = [
         ("Something does not operate", "Restart the PC. This corrects most problems."),
         ("The lights stay off", "Open <b>SignalRGB</b> and wait one minute."),
+        ("The lights are wrong", "Your SignalRGB configuration is saved in <b>Documents</b>. Open <b>backups</b>, then <b>signalrgb</b>, then <b>finished-dual-wave</b>. Double-click <b>Restore lighting</b>."),
         *pc["problems"],
         ("The problem stays", "Install the PC again. Use the steps below."),
     ]
@@ -95,24 +91,18 @@ def page(name, pc):
 
 <h2>How to install the PC again</h2>
 <p class="warning"><b>Warning:</b> These steps erase your files and programs on the PC. Copy your files to a USB stick first.</p>
-<p>The setup file is <b>{name}-Setup</b>. You can find it in two places:</p>
-<ul>
-<li>On this PC: open <b>Documents</b>. Copy the folders <b>First Time Setup</b> and <b>AI</b> to the USB stick before you start.</li>
-<li>On the internet: <b>{RELEASE}</b></li>
-</ul>
+<p>Before you start, open <b>Documents</b>. Copy the folders <b>First Time Setup</b> and <b>AI</b> to the USB stick. The setup file <b>{name}-Setup</b> is in the folder <b>First Time Setup</b>.</p>
 <ol>
 <li>Open <b>Settings</b>. Click <b>System</b>, then <b>Recovery</b>, then <b>Reset PC</b>.</li>
 <li>Click <b>Remove everything</b>. Follow the steps on the screen.</li>
 <li>When Windows starts again, connect the PC to the internet.</li>
-<li>Connect the USB stick, or download the setup file from the internet. Double-click <b>{name}-Setup</b>.</li>
+<li>Connect the USB stick. Open the folder <b>First Time Setup</b>. Double-click <b>{name}-Setup</b>.</li>
 <li>If Windows shows a blue warning, click <b>More info</b>, then <b>Run anyway</b>.</li>
 <li>When Windows asks for permission, click <b>Yes</b>.</li>
 <li>Let the PC operate. The setup can continue through the night.</li>
 <li>When the PC restarts, sign in again. The setup continues.</li>
 <li>When the setup is complete, follow the last steps on the screen. Copy the folder <b>AI</b> back to <b>Documents</b>.</li>
 </ol>
-
-<p class="help"><b>If you need help, call:</b> <span class="line">&nbsp;</span></p>
 </body></html>
 """
 

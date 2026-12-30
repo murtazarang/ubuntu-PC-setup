@@ -46,8 +46,8 @@ STAGE 1: PREVIEW (now)
 import os
 print(os.path.isfile("src/pages/index.astro") and os.path.isfile("src/styles/theme.css"))
 2. In three or four lines, tell me the style, the picture idea and the headline.
-3. Call render_html once with the complete page as one HTML document. Put all CSS inside it. Use no outside files, fonts, images or scripts, and no network calls. Use fonts that Windows has: Georgia for Young Serif and Newsreader, Bahnschrift for Familjen Grotesk and Bricolage Grotesque, Segoe UI for the body. In the preview, the form shows the message "Preview only. Nothing was sent."
-4. End with: "Tell me what to change, or write: Build it". Then stop. For each change I ask for, call render_html once again with the whole page.
+3. Make the complete page as one HTML document. If you have the tool render_html, call it once with the page. If you do not have it, save the page once with edit_file as preview.html in this folder and tell me to open that file. Put all CSS inside it. Use no outside files, fonts, images or scripts, and no network calls. Use fonts that Windows has: Georgia for Young Serif and Newsreader, Bahnschrift for Familjen Grotesk and Bricolage Grotesque, Segoe UI for the body. In the preview, the form shows the message "Preview only. Nothing was sent."
+4. End with: "Tell me what to change, or write: Build it". Then stop. For each change I ask for, show or save the whole page once again in the same way.
 
 STAGE 2: ASTRO FILES (only after I write "Build it")
 If the check in stage 1 printed False, the website template is not in this folder. Then save the approved preview with edit_file as landing-page.html, tell me to open that file in my browser, tell me to start a new chat in the my-website project for the Astro version, and stop.
