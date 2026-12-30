@@ -5,3 +5,5 @@ __pycache__/
 # Built on Windows by build.ps1.
 /windows/aida64_display/dist/
 /windows/installer/dist/
+# Recordings, printed handouts and posts for the three PCs.
+/human_docs/
