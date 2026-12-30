@@ -51,6 +51,7 @@ function Get-Expected([string]$Hardware) {
         'Configure-Memory', 'Configure-Desktop', 'Configure-Firefox', 'Configure-Chrome', 'Install-SignalRgbEffects', "Set-SignalRgbLayout $Hardware"
         if ($Hardware -eq 'NvidiaSingle') { 'Install-MiniDisplay' }
         "Install-UnslothAI $Hardware"
+        if ($Hardware -eq 'Intel') { 'Install-InferZero' }
     )
 }
 
@@ -62,7 +63,7 @@ try {
     $env:PCSETUP_TEST = $root
     Copy-Item -LiteralPath (Join-Path $windows 'Setup.ps1') -Destination $setup
     $scripts = @([regex]::Matches((Get-Content -LiteralPath $setup -Raw), "Script = '([\w-]+\.ps1)'") | ForEach-Object { $_.Groups[1].Value })
-    Assert-Steps ($scripts.Count -eq 13) "Setup.ps1 must list 13 steps, found $($scripts.Count)."
+    Assert-Steps ($scripts.Count -eq 14) "Setup.ps1 must list 14 steps, found $($scripts.Count)."
     foreach ($script in $scripts) { Set-Content -LiteralPath (Join-Path (Split-Path $setup) $script) -Value $standIn }
 
     # Each PC gets its own steps, in order; a finished setup that is started again checks all of them.

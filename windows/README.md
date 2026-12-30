@@ -24,7 +24,7 @@ A window opens and shows each step, for example `Step 4 of 12: Apps`. Leave it o
 At the end a message tells you what is ready. Then do this yourself:
 
 - Open **SignalRGB** once and choose **Continue as Guest**.
-- Open **Local AI (Qwen4)** on the desktop once and let it finish. Stay online: it downloads its last part. After that, select **Run** on the model's page to start chatting.
+- Open **Local AI (Qwen4)** on the desktop once and let it finish. Stay online: it downloads its last part. After that, select **Run** on the model's page to start chatting. On the Arc B580 PC, click **Select model**, the cloud symbol and **qwen4-35b-a3b** instead, then turn on **Search** and **Tools**.
 - If you like, open **NVIDIA App** or **Intel Driver & Support Assistant** and install the newest graphics driver.
 
 ### If something goes wrong

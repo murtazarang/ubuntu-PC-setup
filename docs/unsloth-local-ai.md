@@ -15,15 +15,27 @@ Setup also saves these start settings for the model in Unsloth. Settings that so
 | PC | Context | Chat memory | Other settings |
 | --- | ---: | --- | --- |
 | RTX 3080 | 262,144 | 8-bit | Experts in RAM, 1,172 MiB expert cache on the card, 75% of the misses computed by the processor |
-| 2× RTX 3060 | 524,288 | 8-bit | Experts in RAM, expert cache in the free card memory |
-| Arc B580 | 262,144 | 8-bit | No expert cache, which was slower on this card |
+| 2× RTX 3060 | 131,072 | 8-bit | Experts in RAM, expert cache in the free card memory |
+| Arc B580 | 131,072 | 8-bit | No expert cache, which was slower on this card |
 
 They follow the [llama.cpp guide for models larger than the card](https://github.com/ggml-org/llama.cpp/blob/master/docs/moe-cache.md). Images are read by the processor, and MTP is off, so that the card memory is free for the model.
+
+### Arc B580: inferzero
+
+On this PC, **Local AI (Qwen4)** starts the model in [inferzero](https://github.com/rizagp/inferzero) and opens Unsloth as its window. Closing Unsloth also stops the model and frees the graphics card. Setup adds inferzero to Unsloth as the connection **Qwen4 on this PC**. The table above applies only if you load the model in Unsloth's own engine.
+
+| | inferzero, 131,072 | inferzero, 262,144 | Unsloth, 262,144 |
+| --- | ---: | ---: | ---: |
+| Writing, tokens per second | 24 | 13 | 20 to 24 |
+| Reading, tokens per second | 1,305 (long text) | 989 (long text) | 59 (first message) |
+
+The context is set in `%LOCALAPPDATA%\PCSetup\inferzero\Start-LocalAI.ps1`. inferzero marks its Qwen4 support as experimental.
 
 ## First use
 
 1. Open **Local AI (Qwen4)** on the desktop. Setup already opened it once so that Unsloth could download its own engine. If it is still installing, let it finish and stay online.
-2. The shortcut opens the page for this PC's model. Select **Run** to load it and start chatting. If Unsloth was still setting itself up, open the shortcut again when it is done.
+2. On the Arc B580 PC, click **Select model**, the cloud symbol and **qwen4-35b-a3b**, then turn on **Search** and **Tools**. Unsloth remembers this. The model needs about 16 seconds to start.
+3. On the other two PCs, the shortcut opens the page for this PC's model. Select **Run** to load it and start chatting. If Unsloth was still setting itself up, open the shortcut again when it is done.
 
 To free the model's memory, eject the model in Unsloth or quit the app.
 
@@ -56,6 +68,6 @@ cd "$env:ProgramFiles\PC Setup\windows"
 
 Tested on Linux: the three skill collections and the humanizer were installed into an empty folder, and Unsloth's own skill reader accepted the 370 skills of the three collections; the humanizer was added later. A second run changed nothing. The model files and sizes above were checked on Hugging Face without downloading them.
 
-Tested on the three PCs: the model starts in Unsloth with the settings above and answers. It wrote about 38 tokens per second on the RTX 3080 and the 2× RTX 3060, and 20 to 24 on the Arc B580.
+Tested on the three PCs: the model starts in Unsloth with the settings above and answers. It wrote about 38 tokens per second on the RTX 3080 and 53 to 56 on the 2× RTX 3060. With 262,144, the Arc B580 wrote 20 to 24. On the Arc B580, the shortcut with inferzero answered in Unsloth, with web search.
 
 Not tested: a complete run of this version on a newly installed Windows, where setup opens Unsloth for the first time, and image reading.

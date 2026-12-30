@@ -15,9 +15,11 @@ SETTINGS = {
     # --moe-cache-fit on one card, and together they turn the cache off.
     'NvidiaSingle': ('UD-Q4_K_XL', 262144, ['--cpu-moe', '--moe-cache-mib', '1172', '--moe-cache-cpu-share', '0.75',
                                             '--no-mmproj-offload']),
-    'NvidiaDual': ('UD-Q6_K_XL', 524288, ['--moe-cache-fit', '--no-mmproj-offload']),
+    # 512K also works on this PC, but writes about 30% slower.
+    'NvidiaDual': ('UD-Q6_K_XL', 131072, ['--moe-cache-fit', '--no-mmproj-offload']),
+    # Only for Unsloth's own engine; the desktop shortcut uses inferzero (windows/Install-InferZero.ps1).
     # The expert cache was slower than whole layers on the Arc B580.
-    'Intel': ('UD-Q4_K_M', 262144, ['--no-mmproj-offload']),
+    'Intel': ('UD-Q4_K_M', 131072, ['--no-mmproj-offload']),
 }
 
 
