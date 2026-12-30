@@ -32,7 +32,7 @@ class WindowsDocumentationTests(unittest.TestCase):
             'Initialize-DataDrive.ps1', 'Install-ZeusCast.ps1', 'Configure-Memory.ps1', 'Configure-Desktop.ps1',
             'Configure-Firefox.ps1', 'Configure-Chrome.ps1', 'Install-SignalRgbEffects.ps1',
             'Set-SignalRgbLayout.ps1', 'Install-MiniDisplay.ps1', 'Install-UnslothAI.ps1',
-            'Install-InferZero.ps1',
+            'Install-FastQwen.ps1',
         ])
         for script in scripts:
             self.assertTrue((ROOT / 'windows' / script).is_file(), script)
@@ -40,7 +40,6 @@ class WindowsDocumentationTests(unittest.TestCase):
         self.assertEqual(setup.count('Initialize-DataDrive.ps1'), 1)
         self.assertRegex(setup, r"(?m)'Initialize-DataDrive\.ps1'.* Arguments = '-NeverErase'; PC = 'NvidiaDual' \}$")
         self.assertRegex(setup, r"(?m)'Install-ZeusCast\.ps1'.* PC = 'Intel' \}$")
-        self.assertRegex(setup, r"(?m)'Install-InferZero\.ps1'.* PC = 'Intel'$")
         self.assertRegex(setup, r"(?m)'Install-MiniDisplay\.ps1'.* PC = 'NvidiaSingle' \}$")
 
     def test_workflow_runs_every_powershell_test(self):

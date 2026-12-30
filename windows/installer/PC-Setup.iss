@@ -17,7 +17,7 @@
 [Setup]
 AppId=PCSetup
 AppName=PC Setup
-AppVersion=1.2.0
+AppVersion=1.3.0
 AppPublisher=PC Setup
 ; Always Program Files: a task with administrator rights runs these scripts, so no one else may change them.
 DefaultDirName={autopf}\PC Setup
@@ -67,6 +67,9 @@ Source: "..\signalrgb\effects\*.html"; DestDir: "{app}\windows\signalrgb\effects
 Source: "..\Install-UnslothAI.ps1"; DestDir: "{app}\windows"; Flags: ignoreversion
 Source: "..\..\local_ai\unsloth_skills.py"; DestDir: "{app}\local_ai"; Flags: ignoreversion
 Source: "..\..\local_ai\unsloth_settings.py"; DestDir: "{app}\local_ai"; Flags: ignoreversion
+Source: "..\..\local_ai\unsloth_connection.py"; DestDir: "{app}\local_ai"; Flags: ignoreversion
+Source: "..\Install-FastQwen.ps1"; DestDir: "{app}\windows"; Flags: ignoreversion
+Source: "..\Start-LocalAI.ps1"; DestDir: "{app}\windows"; Flags: ignoreversion
 Source: "..\..\local_ai\hermes_config.py"; DestDir: "{app}\local_ai"; Flags: ignoreversion
 #if Hardware == "NvidiaSingle"
 Source: "..\Install-MiniDisplay.ps1"; DestDir: "{app}\windows"; Flags: ignoreversion
@@ -78,9 +81,6 @@ Source: "..\Initialize-DataDrive.ps1"; DestDir: "{app}\windows"; Flags: ignoreve
 #endif
 #if Hardware == "Intel"
 Source: "..\Install-ZeusCast.ps1"; DestDir: "{app}\windows"; Flags: ignoreversion
-Source: "..\Install-InferZero.ps1"; DestDir: "{app}\windows"; Flags: ignoreversion
-Source: "..\Start-LocalAI.ps1"; DestDir: "{app}\windows"; Flags: ignoreversion
-Source: "..\..\local_ai\unsloth_connection.py"; DestDir: "{app}\local_ai"; Flags: ignoreversion
 #ifdef IncludeZeusCast
 Source: "..\..\assets\B580\ZEUS CAST - 3.3.1.4.exe"; DestDir: "{app}\assets\B580"; Flags: ignoreversion nocompression
 #endif

@@ -31,8 +31,8 @@ $steps = @(
     @{ Script = 'Install-MiniDisplay.ps1'; Name = 'Mini display'; PC = 'NvidiaSingle' }
     @{ Script = 'Install-UnslothAI.ps1'; Name = 'Local AI (can take hours)'; Arguments = "-Hardware $Hardware"
        Later = 'Open "Local AI (Qwen4)" on the desktop. If it is still installing, let it finish. Stay online.' }
-    @{ Script = 'Install-InferZero.ps1'; Name = 'Faster local AI'; PC = 'Intel'
-       Later = 'In "Local AI (Qwen4)", click "Select model", the cloud symbol and "qwen4-35b-a3b". Then turn on Search and Tools.' }
+    @{ Script = 'Install-FastQwen.ps1'; Name = 'Faster local AI (can take an hour)'; Arguments = "-Hardware $Hardware"
+       Later = 'In "Local AI (Qwen4)", click "Select model", the cloud symbol and the model there. Then turn on Search and Tools.' }
 )
 $steps = @($steps | Where-Object { -not $_['PC'] -or $_['PC'] -eq $Hardware })
 $pwsh = Join-Path $PSHOME 'pwsh.exe'

@@ -51,7 +51,7 @@ function Get-Expected([string]$Hardware) {
         'Configure-Memory', 'Configure-Desktop', 'Configure-Firefox', 'Configure-Chrome', 'Install-SignalRgbEffects', "Set-SignalRgbLayout $Hardware"
         if ($Hardware -eq 'NvidiaSingle') { 'Install-MiniDisplay' }
         "Install-UnslothAI $Hardware"
-        if ($Hardware -eq 'Intel') { 'Install-InferZero' }
+        "Install-FastQwen $Hardware"
     )
 }
 
@@ -104,7 +104,7 @@ try {
     Set-Mode 'Install-Apps' 'ok'
     $run = Invoke-Setup 'NvidiaSingle'
     Assert-Calls $run @(Get-Expected 'NvidiaSingle' | Where-Object { $_ -ne 'Install-Updates' }) 'Continuing after a restart'
-    Assert-Steps ($run.Code -eq 0 -and $run.Screen -like '*Step 1 of 11: Windows updates*already done*') 'Continuing must finish setup.'
+    Assert-Steps ($run.Code -eq 0 -and $run.Screen -like '*Step 1 of 12: Windows updates*already done*') 'Continuing must finish setup.'
 
     # Windows may ask for a restart forever; setup must not.
     foreach ($case in @(@{ Step = 'Install-Updates'; Limit = 5 }, @{ Step = 'Install-Drivers'; Limit = 2 })) {
@@ -112,7 +112,7 @@ try {
         Set-Mode $case.Step 'restart'
         for ($i = 1; $i -le $case.Limit; $i++) { Assert-Steps ((Invoke-Setup 'NvidiaDual').Code -eq 3010) "Restart $i of $($case.Step) must be allowed." }
         $run = Invoke-Setup 'NvidiaDual'
-        Assert-Steps ($run.Code -eq 0 -and $run.Calls[-1] -eq 'Install-UnslothAI NvidiaDual') "$($case.Step) must not restart the PC more than $($case.Limit) times."
+        Assert-Steps ($run.Code -eq 0 -and $run.Calls[-1] -eq 'Install-FastQwen NvidiaDual') "$($case.Step) must not restart the PC more than $($case.Limit) times."
         Assert-Steps ($run.Summary -like '*Did not work:*') "$($case.Step) must be reported as unfinished."
     }
 
