@@ -17,7 +17,7 @@
 [Setup]
 AppId=PCSetup
 AppName=PC Setup
-AppVersion=1.0.0
+AppVersion=1.1.0
 AppPublisher=PC Setup
 ; Always Program Files: a task with administrator rights runs these scripts, so no one else may change them.
 DefaultDirName={autopf}\PC Setup
@@ -66,6 +66,7 @@ Source: "..\signalrgb\layouts.json"; DestDir: "{app}\windows\signalrgb"; Flags: 
 Source: "..\signalrgb\effects\*.html"; DestDir: "{app}\windows\signalrgb\effects"; Flags: ignoreversion
 Source: "..\Install-UnslothAI.ps1"; DestDir: "{app}\windows"; Flags: ignoreversion
 Source: "..\..\local_ai\unsloth_skills.py"; DestDir: "{app}\local_ai"; Flags: ignoreversion
+Source: "..\..\local_ai\unsloth_settings.py"; DestDir: "{app}\local_ai"; Flags: ignoreversion
 Source: "..\..\local_ai\hermes_config.py"; DestDir: "{app}\local_ai"; Flags: ignoreversion
 #if Hardware == "NvidiaSingle"
 Source: "..\Install-MiniDisplay.ps1"; DestDir: "{app}\windows"; Flags: ignoreversion

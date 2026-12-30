@@ -30,7 +30,7 @@ $steps = @(
     @{ Script = 'Set-SignalRgbLayout.ps1'; Name = 'Fan lights'; Arguments = "-Hardware $Hardware" }
     @{ Script = 'Install-MiniDisplay.ps1'; Name = 'Mini display'; PC = 'NvidiaSingle' }
     @{ Script = 'Install-UnslothAI.ps1'; Name = 'Local AI (can take hours)'; Arguments = "-Hardware $Hardware"
-       Later = 'Open "Local AI (Qwen4)" on the desktop once and let it finish. Stay online.' }
+       Later = 'Open "Local AI (Qwen4)" on the desktop. If it is still installing, let it finish. Stay online.' }
 )
 $steps = @($steps | Where-Object { -not $_['PC'] -or $_['PC'] -eq $Hardware })
 $pwsh = Join-Path $PSHOME 'pwsh.exe'

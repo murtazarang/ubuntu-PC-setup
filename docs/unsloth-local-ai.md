@@ -8,11 +8,21 @@ Windows setup installs [Unsloth Desktop](https://github.com/unslothai/unsloth), 
 | RTX 3080 + 40 GB RAM | `NvidiaSingle` | Qwen4-35B-A3B `UD-Q4_K_XL` | 37.5 GB |
 | 2× RTX 3060 + 64 GB RAM | `NvidiaDual` | Qwen4-35B-A3B `UD-Q6_K_XL` | 53.1 GB |
 
-The download comes from [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) and includes the file that lets the model read images. Unsloth decides how to spread the model over the graphics cards, RAM and SSD, and how much context to use. This setup does not change those settings.
+The download comes from [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) and includes the file that lets the model read images. Unsloth decides how to spread the model over the graphics cards, RAM and SSD.
+
+Setup also saves these start settings for the model in Unsloth. Settings that somebody saved before are kept. To change them, open the run settings of the model.
+
+| PC | Context | Chat memory | Other settings |
+| --- | ---: | --- | --- |
+| RTX 3080 | 262,144 | 8-bit | Experts in RAM, 1,172 MiB expert cache on the card, 75% of the misses computed by the processor |
+| 2× RTX 3060 | 524,288 | 8-bit | Experts in RAM, expert cache in the free card memory |
+| Arc B580 | 262,144 | 8-bit | No expert cache, which was slower on this card |
+
+They follow the [llama.cpp guide for models larger than the card](https://github.com/ggml-org/llama.cpp/blob/master/docs/moe-cache.md). Images are read by the processor, and MTP is off, so that the card memory is free for the model.
 
 ## First use
 
-1. Open **Local AI (Qwen4)** on the desktop. The first time, Unsloth downloads its own engine and finishes installing, so stay online. The setup script cannot do this part for you.
+1. Open **Local AI (Qwen4)** on the desktop. Setup already opened it once so that Unsloth could download its own engine. If it is still installing, let it finish and stay online.
 2. The shortcut opens the page for this PC's model. Select **Run** to load it and start chatting. If Unsloth was still setting itself up, open the shortcut again when it is done.
 
 To free the model's memory, eject the model in Unsloth or quit the app.
@@ -46,4 +56,6 @@ cd "$env:ProgramFiles\PC Setup\windows"
 
 Tested on Linux: the three skill collections and the humanizer were installed into an empty folder, and Unsloth's own skill reader accepted the 370 skills of the three collections; the humanizer was added later. A second run changed nothing. The model files and sizes above were checked on Hugging Face without downloading them.
 
-Not tested: the Windows scripts on a real PC, the Unsloth installation, its first launch, the desktop shortcut, the full model download, chatting, image reading, and speed or memory use on any of the three PCs.
+Tested on the three PCs: the model starts in Unsloth with the settings above and answers. It wrote about 38 tokens per second on the RTX 3080 and the 2× RTX 3060, and 20 to 24 on the Arc B580.
+
+Not tested: a complete run of this version on a newly installed Windows, where setup opens Unsloth for the first time, and image reading.

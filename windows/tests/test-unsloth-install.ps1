@@ -39,15 +39,31 @@ function Invoke-UnslothUv {
         $global:LASTEXITCODE = $UnslothFixture.DownloadExit
     } else { throw "Unexpected uv call: $args" }
 }
+function Set-ItemProperty {
+    param($LiteralPath, $Name, $Value)
+    $UnslothFixture.Registry = "$LiteralPath $Name=$Value"
+}
+function explorer.exe {
+    $UnslothFixture.Opened = $args -join ' '
+    if ($UnslothFixture.Launches) { New-Item -ItemType File -Force -Path $verified | Out-Null }
+}
+function Start-Sleep { param($Seconds) $UnslothFixture.Waited += $Seconds }
+function Invoke-UnslothPython {
+    $UnslothFixture.Settings = $args -join ' '
+    $UnslothFixture.SettingsFolder = (Get-Location).Path
+    $global:LASTEXITCODE = $UnslothFixture.SettingsExit
+}
 function Reset-Fixture {
     $UnslothFixture.Winget = [System.Collections.Generic.List[string]]::new()
     $UnslothFixture.Uv = [System.Collections.Generic.List[string]]::new()
     $UnslothFixture.Download = ''
     $UnslothFixture.SkillArguments = @()
-    foreach ($key in 'WingetExit','SkillsExit','PlanExit','DownloadExit') { $UnslothFixture[$key] = 0 }
+    foreach ($key in 'Registry','Opened','Settings','SettingsFolder') { $UnslothFixture[$key] = '' }
+    $UnslothFixture.Launches = $true
+    foreach ($key in 'WingetExit','SkillsExit','PlanExit','DownloadExit','SettingsExit','Waited') { $UnslothFixture[$key] = 0 }
     $UnslothFixture.Needed = 40GB
     $UnslothFixture.Free = 100GB
-    Remove-Item -LiteralPath $shortcut -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $shortcut, $verified -Force -ErrorAction SilentlyContinue
 }
 function Invoke-Installer([hashtable]$Arguments) {
     try { & $target @Arguments | Out-Null; return '' } catch { return $_.Exception.Message }
@@ -59,12 +75,14 @@ try {
     foreach ($folder in 'repo\windows','repo\local_ai','local','user','desktop') {
         New-Item -ItemType Directory -Force -Path (Join-Path $temp $folder) | Out-Null
     }
-    # Only the desktop lookup is redirected; everything else is the shipped script.
+    # Only the desktop lookup and Unsloth's Python are redirected; everything else is the shipped script.
     $source = Get-Content -LiteralPath (Join-Path $windows 'Install-UnslothAI.ps1') -Raw
     $lookup = "[Environment]::GetFolderPath('DesktopDirectory')"
     Assert-Unsloth ($source.Contains($lookup)) 'Desktop lookup must be redirected for this test.'
     $target = Join-Path $temp 'repo\windows\Install-UnslothAI.ps1'
-    Set-Content -LiteralPath $target -Value $source.Replace($lookup, '$env:TEST_DESKTOP') -Encoding utf8
+    Assert-Unsloth ($source.Contains('& $unslothPython (')) "Unsloth's Python must be redirected for this test."
+    $source = $source.Replace($lookup, '$env:TEST_DESKTOP').Replace('& $unslothPython (', 'Invoke-UnslothPython (')
+    Set-Content -LiteralPath $target -Value $source -Encoding utf8
     foreach ($name in 'unsloth_skills.py','hermes_config.py') {
         Copy-Item -LiteralPath (Join-Path (Split-Path $windows -Parent) "local_ai\$name") -Destination (Join-Path $temp 'repo\local_ai')
     }
@@ -72,6 +90,8 @@ try {
     $env:USERPROFILE = Join-Path $temp 'user'
     $env:TEST_DESKTOP = Join-Path $temp 'desktop'
     $state = Join-Path $env:LOCALAPPDATA 'PCSetup\unsloth'
+    $verified = Join-Path $env:USERPROFILE '.unsloth\studio\studio.db.verified'
+    $settings = "$(Join-Path $temp 'repo\local_ai\unsloth_settings.py')"
     $shortcut = Join-Path $env:TEST_DESKTOP 'Local AI (Qwen4).url'
     $UnslothFixture.Python = Join-Path $temp 'python.exe'
     Set-Content -LiteralPath $UnslothFixture.Python -Value 'inert'
@@ -87,6 +107,9 @@ try {
         $shard = "$quant/Qwen4-35B-A3B-$quant-0000{0}-of-00002.gguf"
         $expected = "tool run --python $($UnslothFixture.Python) --from huggingface_hub==2.8.0 hf download unsloth/Qwen4-35B-A3B-GGUF $($shard -f 1) $($shard -f 2) mmproj-F16.gguf --revision main"
         Assert-Unsloth ($UnslothFixture.Download -ceq $expected) "$hardware download: $($UnslothFixture.Download)"
+        Assert-Unsloth ($UnslothFixture.Opened -eq $shortcut -and $UnslothFixture.Registry -like '*FileSystem LongPathsEnabled=1') "$hardware must open Unsloth once."
+        Assert-Unsloth ($UnslothFixture.Settings -eq "$settings $hardware") "$hardware settings: $($UnslothFixture.Settings)"
+        Assert-Unsloth ($UnslothFixture.SettingsFolder -eq $env:USERPROFILE) "Unsloth's Python must run in the user's folder."
         $lines = @(Get-Content -LiteralPath $shortcut)
         Assert-Unsloth ($lines[0] -ceq '[InternetShortcut]' -and $lines[1] -ceq "URL=unsloth://open_from_hf?model=unsloth/Qwen4-35B-A3B-GGUF&file=$($shard -f 1)") "$hardware shortcut: $lines"
         foreach ($path in @((Join-Path $state 'skill-repos'), (Join-Path $env:USERPROFILE '.agents\skills'), (Join-Path $state 'skills.json'))) {
@@ -96,6 +119,20 @@ try {
             Assert-Unsloth (Test-Path -LiteralPath (Join-Path $state $name) -PathType Leaf) "$name must be copied to the state folder."
         }
     }
+
+    # Unsloth that is already set up is not opened again; one that never finishes stops setup.
+    Reset-Fixture
+    New-Item -ItemType File -Force -Path $verified | Out-Null
+    $failure = Invoke-Installer @{Hardware='NvidiaDual'}
+    Assert-Unsloth (-not $failure -and -not $UnslothFixture.Opened -and $UnslothFixture.Settings) "Ready Unsloth: $failure"
+    Reset-Fixture
+    $UnslothFixture.Launches = $false
+    $failure = Invoke-Installer @{Hardware='NvidiaSingle'}
+    Assert-Unsloth ($failure -like 'Unsloth did not finish*' -and $UnslothFixture.Waited -eq 3600 -and -not $UnslothFixture.Settings) "Unfinished Unsloth: $failure"
+    Reset-Fixture
+    $UnslothFixture.SettingsExit = 1
+    $failure = Invoke-Installer @{Hardware='NvidiaSingle'}
+    Assert-Unsloth ($failure -like 'Could not save the start settings*') "Settings failure: $failure"
 
     # An installed app and this setup's own shortcut must not block a rerun.
     foreach ($status in @(0x8A150061L, 0x8A15010DL)) {

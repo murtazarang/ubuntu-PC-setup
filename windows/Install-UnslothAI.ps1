@@ -81,6 +81,28 @@ print(json.dumps({'cache': cache, 'free': shutil.disk_usage(cache).free,
 }
 
 Set-Content -LiteralPath $shortcut -Encoding ascii -Value @('[InternetShortcut]', "URL=$modelLink&file=$($files[0])")
-Write-Host 'Open "Local AI (Qwen4)" on the desktop. The first time, let Unsloth finish its own setup; it downloads its engine, so stay online.'
+
+# Unsloth keeps the start settings of a model in its database, which exists only after its first launch.
+if (-not $SkipModel) {
+    $studio = Join-Path $env:USERPROFILE '.unsloth\studio'
+    $unslothPython = Join-Path $studio 'unsloth_studio\Scripts\python.exe'
+    $ready = Join-Path $studio 'studio.db.verified'
+    if (-not (Test-Path -LiteralPath $ready)) {
+        Write-Host 'Opening Unsloth, which now downloads its own engine ...'
+        # Otherwise its first launch waits for someone to allow this change.
+        Set-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' -Name LongPathsEnabled -Value 1
+        # Explorer starts it without administrator rights.
+        explorer.exe $shortcut
+        for ($i = 0; $i -lt 360 -and -not (Test-Path -LiteralPath $ready); $i++) { Start-Sleep -Seconds 10 }
+    }
+    if (-not (Test-Path -LiteralPath $ready)) { throw 'Unsloth did not finish its first launch within an hour. Open "Local AI (Qwen4)", let it finish and rerun.' }
+    # Unsloth does not start from a Windows system folder.
+    Push-Location -LiteralPath $env:USERPROFILE
+    try {
+        & $unslothPython (Join-Path $repo 'local_ai\unsloth_settings.py') $Hardware
+        if ($LASTEXITCODE -ne 0) { throw 'Could not save the start settings of the model in Unsloth; see the message above.' }
+    } finally { Pop-Location }
+}
+Write-Host 'Open "Local AI (Qwen4)" on the desktop. If Unsloth is still setting itself up, let it finish and stay online.'
 if ($SkipModel) { Write-Host 'The model was not downloaded; Unsloth needs it before you can chat.' }
 Write-Host 'To use a skill, mention it in your message, for example @scientific-writing.'
