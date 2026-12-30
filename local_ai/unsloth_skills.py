@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install the pinned writing, science and education skills for Unsloth Desktop.
+"""Install the pinned writing, science and education skills and the humanizer for Unsloth Desktop.
 
 Unsloth reads one flat folder per skill, and each folder name must equal the
 skill's own name. Identical mirrors are installed once; two different skills with

@@ -16,7 +16,7 @@ The launchers use one slot, explicit context, and the upstream model's tool temp
 
 ## Writing, education, and Wikipedia
 
-The setup installs the complete pinned K-Dense Scientific Agent Skills, K-Dense Claude Scientific Writer, and Gareth Manning Education Agent Skills source trees, including referenced files and assets. The inventory includes 422 definitions before resolving mirrors. Hermes uses its own skill loader, not OMP or the author's harness. Install does not configure optional remote tools, keys, or cloud APIs mentioned in those skills. Use the native Hermes file and terminal tools inside a workspace for local document or website tasks. Optional converters and scanned-PDF OCR are separate capabilities, not guaranteed by the skills alone.
+The setup installs the complete pinned K-Dense Scientific Agent Skills, K-Dense Claude Scientific Writer, and Gareth Manning Education Agent Skills source trees, including referenced files and assets, and the [humanizer](https://github.com/blader/humanizer) skill. The inventory includes 423 definitions before resolving mirrors. Hermes uses its own skill loader, not OMP or the author's harness. Install does not configure optional remote tools, keys, or cloud APIs mentioned in those skills. Use the native Hermes file and terminal tools inside a workspace for local document or website tasks. Optional converters and scanned-PDF OCR are separate capabilities, not guaranteed by the skills alone.
 
 Try: **“Use Offline Wikipedia to find the article on photosynthesis, read the relevant section, and cite the article title and the snapshot date.”** Hermes runs OpenZIM MCP locally over stdio and reads the June 2026 English no-pictures snapshot. It does not use embeddings, a reranker or a proxy. The archive is about 49 GiB. Reuse its verified final file or resume the existing `.part` from the same directory. The bridge retrieves source text; that is not a guarantee that the answer is correct.
 
@@ -28,7 +28,7 @@ Use the `migrate-existing-ai.sh` command in the [main README](../README.md#exist
 
 ## Verification
 
-In source verification, Hermes v0.23.3 resolved all 422 installed definitions plus Offline Wikipedia against the pinned repositories. Its real MCP client queried OpenZIM 3.4.0 over stdio and retrieved the expected article from the official small climate-change test archive. That test did not run inference, the Webapp, or the full corpus.
+In source verification, Hermes v0.23.3 resolved the 422 definitions of the three collections plus Offline Wikipedia against the pinned repositories. The humanizer was added later and has not been loaded in Hermes yet. Its real MCP client queried OpenZIM 3.4.0 over stdio and retrieved the expected article from the official small climate-change test archive. That test did not run inference, the Webapp, or the full corpus.
 
 A successful model launch checks the assigned model, single context slot, tool template, and actual context returned by llama.cpp. If it won't start, inspect the engine log under `${XDG_DATA_HOME:-$HOME/.local/share}/pc-setup/local-ai`. Confirm the intended GPU and use the Wikipedia example above in the Webapp. This doesn't establish long-context throughput. None of the three GPU profiles should be described as a measured 50 tok/s configuration.
 

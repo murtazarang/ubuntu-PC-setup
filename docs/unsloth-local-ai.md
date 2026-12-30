@@ -19,7 +19,9 @@ To free the model's memory, eject the model in Unsloth or quit the app.
 
 ## Skills
 
-Type `@` and a skill's name in your message, for example `@scientific-writing` or `@literature-review`. Mentioning the skill is the reliable way to use it. Unsloth shows the model only a short part of a long skill list, so the model does not know about most of the 370 installed skills unless you name one.
+Type `@` and a skill's name in your message, for example `@scientific-writing` or `@literature-review`. Mentioning the skill is the reliable way to use it. Unsloth shows the model only a short part of a long skill list, so the model does not know about most of the 371 installed skills unless you name one.
+
+To make a text sound natural, use `@humanizer` ([blader/humanizer](https://github.com/blader/humanizer), MIT). It changes style only and does not check facts.
 
 The skills come from three collections: [K-Dense Scientific Agent Skills](https://github.com/K-Dense-AI/scientific-agent-skills), [K-Dense Claude Scientific Writer](https://github.com/K-Dense-AI/claude-scientific-writer) and [Education Agent Skills](https://github.com/GarethManning/education-agent-skills). When two collections have different skills with the same name, both are installed: `@peer-review` is the Scientific Agent Skills version and `@peer-review-writer` the Scientific Writer version. The Scientific Writer collection also has second versions named `@pdf-override` and `@xlsx-override`.
 
@@ -42,6 +44,6 @@ cd "$env:ProgramFiles\PC Setup\windows"
 
 ## Verification
 
-Tested on Linux: the three skill collections were installed into an empty folder, and Unsloth's own skill reader accepted all 370. A second run changed nothing. The model files and sizes above were checked on Hugging Face without downloading them.
+Tested on Linux: the three skill collections and the humanizer were installed into an empty folder, and Unsloth's own skill reader accepted the 370 skills of the three collections; the humanizer was added later. A second run changed nothing. The model files and sizes above were checked on Hugging Face without downloading them.
 
 Not tested: the Windows scripts on a real PC, the Unsloth installation, its first launch, the desktop shortcut, the full model download, chatting, image reading, and speed or memory use on any of the three PCs.

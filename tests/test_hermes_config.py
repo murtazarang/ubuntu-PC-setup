@@ -81,11 +81,11 @@ class NativeCatalogTests(unittest.TestCase):
             self.assertEqual({r['load_name'] for r in rows}, {'repo-a', 'repo-b'})
             self.assertTrue(all(r['status'] == 'ambiguous' and r['visible'] for r in rows))
 
-    @unittest.skipUnless(os.environ.get('HERMES_SKILL_REPOS'), 'Set HERMES_SKILL_REPOS to all three pinned repos')
+    @unittest.skipUnless(os.environ.get('HERMES_SKILL_REPOS'), 'Set HERMES_SKILL_REPOS to all pinned repos')
     def test_complete_pinned_inventory(self):
         packages = hc.source_inventory(Path(os.environ['HERMES_SKILL_REPOS']))
-        self.assertEqual(len(packages), 422)
-        self.assertEqual(sum(len(p['files']) for p in packages), 3968)
+        self.assertEqual(len(packages), 423)
+        self.assertEqual(sum(len(p['files']) for p in packages), 3969)
 
 
 if __name__ == '__main__': unittest.main()

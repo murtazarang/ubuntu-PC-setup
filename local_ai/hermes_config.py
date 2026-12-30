@@ -27,7 +27,10 @@ REPOS = {
     'scientific-agent-skills': ('https://github.com/K-Dense-AI/scientific-agent-skills.git', 'ec59a29a03d5c40f73ab40878df04860bc00e876'),
     'claude-scientific-writer': ('https://github.com/K-Dense-AI/claude-scientific-writer.git', '9820740d252800ecf0b8fc066ffb5bf9659f4a51'),
     'education-agent-skills': ('https://github.com/GarethManning/education-agent-skills.git', '135d6275e7db0657d70b147f46d3191c5430677d'),
+    'humanizer': ('https://github.com/blader/humanizer.git', '897c4c2d4ba6af94e842382c0a1df9fea419e121'),
 }
+# This repository is a plugin for several programs; only this folder is the plain skill.
+SKILL_FOLDERS = {'humanizer': 'skills/humanizer'}
 LOCAL_TOOLS = ['terminal', 'file', 'skills', 'todo', 'memory', 'session_search', 'mcp-openzim']
 
 
@@ -98,7 +101,7 @@ def source_inventory(root):
         sparse = subprocess.run(['git', '-C', str(repo), 'config', '--get', 'core.sparseCheckout'], capture_output=True, text=True)
         if sparse.stdout.strip() == 'true':
             raise ValueError(f'Incomplete sparse checkout: {repo}')
-        markers = sorted(p for p in files(repo) if p.name == 'SKILL.md')
+        markers = sorted(p for p in files(repo / SKILL_FOLDERS.get(name, '')) if p.name == 'SKILL.md')
         roots = []
         for marker in markers:
             if any(marker.parent.is_relative_to(parent) for parent in roots):
@@ -111,8 +114,8 @@ def source_inventory(root):
             key = name + '--' + hashlib.sha256(rel.encode()).hexdigest()[:16]
             packages.append({'source': directory, 'destination': key, 'repository': name,
                              'revision': rev, 'directory': rel, 'files': digest_tree(directory)})
-    if len(packages) != 422 or sum(len(p['files']) for p in packages) != 3968:
-        raise ValueError('Expected pinned inventory of 422 packages / 3968 files; nothing omitted')
+    if len(packages) != 423 or sum(len(p['files']) for p in packages) != 3969:
+        raise ValueError('Expected pinned inventory of 423 packages / 3969 files; nothing omitted')
     return packages
 
 

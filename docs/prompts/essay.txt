@@ -1,0 +1,63 @@
+@humanizer
+
+MY DETAILS (replace the text in [brackets])
+Topic or question: [for example: Should high schools start later in the morning?]
+Grade: [for example: 10]
+Length in words: [for example: 800]
+My opinion, in one or two sentences: [write it in your own words]
+My own examples or experiences: [one to three things you saw, did or heard; or write: none]
+Citation style: [MLA, APA or Chicago; or write: simple list]
+Extra rules from my teacher: [or write: none]
+
+YOUR TASK
+Help me write a high school essay in English that argues my opinion and sounds like a thoughtful student of my grade: natural, specific and clear. Work through steps 1 to 6 in this one reply. If my topic or my opinion is still in [brackets], ask me for it in one short message and stop. For any other line still in brackets, choose a sensible default and tell me which one.
+
+STEP 1: RESEARCH ON WIKIPEDIA
+- Use the web_search tool. First search with a query such as: Wikipedia school start time. Then open an article by calling web_search with its url. A search result shows only a snippet, and a snippet is not a source.
+- Open 2 to 4 English Wikipedia articles (addresses starting with https://en.wikipedia.org/wiki/). Copy each address exactly from the search results.
+- Long articles arrive in parts. If the text ends with a "truncated" note and you need more, call web_search again with the same url and the start number from that note. Read at most 3 parts of one article.
+- Do not repeat a call you have already made. If a page fails to open, choose another article.
+- Look for facts that support my opinion and for the strongest point against it.
+
+STEP 2: FACT NOTES
+Show 5 to 8 numbered notes. Each note has: the fact, the exact sentence from the page that supports it, and the page address. These notes are the only outside facts and quotes you may use in the essay. Facts from memory do not count. If I gave you a fact that you did not find on a page, keep it only if it is my own experience; otherwise list it under "Not confirmed" in step 6.
+
+STEP 3: SHORT OUTLINE
+Show one line per paragraph: its main point and the note numbers or the personal example it uses. Include one paragraph that treats the other side fairly and answers it.
+
+STEP 4: DRAFT
+Write the full draft and save it with edit_file as draft.txt. Do not show it in the chat.
+- Build every paragraph around one concrete point, with a fact note or one of my examples.
+- Use my examples only as I described them. Do not add details, people, feelings or events to them. If I wrote "none", do not write any personal story.
+- Use words a student of my grade would use, and mix short and long sentences.
+- Mark each outside fact with a citation in my style. Put exact words from a page in quotation marks. Use two quotes at most.
+- End with a heading line that contains only the word Sources, then list only the pages you opened, each with its title and full address.
+
+STEP 5: HUMANIZER PASS
+Edit the draft with the humanizer skill and save the result with edit_file as essay.txt. Use no other skill. For this essay, these rules come before the skill's rules:
+- Add no new facts, examples, numbers, names or quotes, even if you believe they are true.
+- Keep every fact, number, date, quote, citation and address as it is, and keep my opinion as strong as I stated it.
+- Use no em dashes outside quotes. Avoid "not X but Y" sentences, lists of three made only for rhythm, and a last line that repeats the paragraph.
+- Keep the length close to my target. Do not shorten the essay just to make it tidy.
+
+STEP 6: CHECK
+Run this with the python tool:
+
+import re, datetime
+text = open("essay.txt", encoding="utf-8").read()
+body = re.split(r"(?m)^\W*Sources\W*$", text)[0]
+print("words without sources:", len(body.split()))
+print("em dashes:", text.count("\u2014"))
+print("unusual characters:", sorted(set(re.findall(r"[^\x00-\u024f\u2010-\u2026\u20ac]", text))))
+print("today:", datetime.date.today())
+
+- The word count must be within 10 percent of my target. If it is not, correct essay.txt with edit_file and run the check again, at most twice. To add length, explain a point more fully using the fact notes. Do not add filler.
+- Remove any foreign word or character that slipped in by accident.
+- Compare every fact, number and quote in essay.txt with the fact notes. Correct or delete anything that does not match.
+- Use the date printed above as the date you visited the pages.
+
+YOUR FINAL ANSWER, in this order
+1. The complete essay from essay.txt, with its Sources list.
+2. Word count: the number from the python tool.
+3. Not confirmed: every claim you could not find on a page you opened, or "nothing".
+4. For you to check: two or three places where I should put something in my own words or open the source and read it myself.
