@@ -1,0 +1,44 @@
+{
+  "NvidiaSingle": {
+    "direction": "Left",
+    "parts": [
+      {"device": "fans", "port": "Channel 1", "name": "CPU fans", "shape": "ring", "lights": 8, "x": 200, "y": 60, "size": 80},
+      {"device": "fans", "port": "Channel 2", "name": "Top and rear fans", "shape": "ring", "lights": 8, "x": 40, "y": 60, "size": 80}
+    ],
+    "memory": []
+  },
+  "NvidiaDual": {
+    "direction": "Left",
+    "parts": [
+      {"device": "fans", "port": "Channel 6", "name": "CPU fans", "shape": "ring", "lights": 8, "x": 140, "y": 72, "size": 56},
+      {"device": "fans", "port": "Channel 7", "name": "Top and rear fans", "shape": "ring", "lights": 8, "x": 30, "y": 20, "size": 64},
+      {"device": "fans", "port": "Channel 8", "name": "Front bottom ring", "shape": "ring", "lights": 8, "x": 256, "y": 140, "size": 56},
+      {"device": "fans", "port": "Channel 8", "name": "Front middle ring", "shape": "ring", "lights": 8, "x": 256, "y": 72, "size": 56},
+      {"device": "fans", "port": "Channel 8", "name": "Front top ring", "shape": "ring", "lights": 8, "x": 256, "y": 4, "size": 56}
+    ],
+    "memory": []
+  },
+  "Intel": {
+    "direction": "Up",
+    "parts": [
+      {"device": "fans", "port": "Channel 1", "name": "Top front blades", "shape": "ring", "lights": 8, "x": 241, "y": 13, "size": 28},
+      {"device": "fans", "port": "Channel 1", "name": "Top front ring", "shape": "ring", "lights": 8, "x": 230, "y": 2, "size": 50},
+      {"device": "fans", "port": "Channel 2", "name": "Top rear blades", "shape": "ring", "lights": 8, "x": 141, "y": 13, "size": 28},
+      {"device": "fans", "port": "Channel 2", "name": "Top rear ring", "shape": "ring", "lights": 16, "x": 130, "y": 2, "size": 50},
+      {"device": "fans", "port": "Channel 4", "name": "Rear exhaust blades", "shape": "ring", "lights": 8, "x": 21, "y": 61, "size": 28},
+      {"device": "fans", "port": "Channel 4", "name": "Rear exhaust ring", "shape": "ring", "lights": 8, "x": 10, "y": 50, "size": 50},
+      {"device": "fans", "port": "Channel 5", "name": "Bottom front blades", "shape": "ring", "lights": 8, "x": 241, "y": 159, "size": 28},
+      {"device": "fans", "port": "Channel 5", "name": "Bottom front ring", "shape": "ring", "lights": 16, "x": 230, "y": 148, "size": 50},
+      {"device": "fans", "port": "Channel 6", "name": "Bottom rear blades", "shape": "ring", "lights": 8, "x": 141, "y": 159, "size": 28},
+      {"device": "fans", "port": "Channel 6", "name": "Bottom rear ring", "shape": "ring", "lights": 16, "x": 130, "y": 148, "size": 50},
+      {"device": "fans", "port": "Channel 7", "name": "CPU middle blades", "shape": "ring", "lights": 8, "x": 101, "y": 86, "size": 28},
+      {"device": "fans", "port": "Channel 7", "name": "CPU middle ring", "shape": "ring", "lights": 8, "x": 90, "y": 75, "size": 50},
+      {"device": "fans", "port": "Channel 8", "name": "CPU front blades", "shape": "ring", "lights": 8, "x": 186, "y": 86, "size": 28},
+      {"device": "fans", "port": "Channel 8", "name": "CPU front ring", "shape": "ring", "lights": 8, "x": 175, "y": 75, "size": 50},
+      {"device": "board", "port": "JRainbow 1", "name": "RAM light cover", "shape": "strip", "lights": 16, "x": 230, "y": 68, "size": 64},
+      {"device": "board", "port": "JRainbow 2", "name": "RAM light cover", "shape": "strip", "lights": 16, "x": 230, "y": 68, "size": 64},
+      {"device": "board", "port": "Jrainbow 3", "name": "RAM light cover", "shape": "strip", "lights": 16, "x": 230, "y": 68, "size": 64}
+    ],
+    "memory": [{"id": "I2CBUS:113", "x": 242, "y": 68, "scale": 8}, {"id": "I2CBUS:115", "x": 256, "y": 68, "scale": 8}]
+  }
+}

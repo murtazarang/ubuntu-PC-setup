@@ -1,17 +1,19 @@
 # Install offered, non-hidden Windows software updates using Windows Update Agent.
+# Exit code 3010: restart Windows, then run this again. More updates may follow a restart.
 [CmdletBinding()]
 param()
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $systemInfo = New-Object -ComObject Microsoft.Update.SystemInfo
 if ($systemInfo.RebootRequired) {
-    throw 'Windows already has a pending update restart. Restart and rerun the Drivers stage.'
+    Write-Host 'Windows must restart to finish earlier updates.'
+    exit 3010
 }
 $session = New-Object -ComObject Microsoft.Update.Session
 $search = $session.CreateUpdateSearcher()
 $result = $search.Search("IsInstalled=0 and IsHidden=0 and Type='Software'")
 if ($result.ResultCode -ne 2) {
-    throw "Windows Update search did not fully succeed (code $($result.ResultCode)). Open Windows Update, finish or retry its scan, then rerun the Drivers stage."
+    throw "Windows Update search did not fully succeed (code $($result.ResultCode)). Open Windows Update, finish or retry its scan, then run setup again."
 }
 $updates = New-Object -ComObject Microsoft.Update.UpdateColl
 $manual = @()
@@ -28,7 +30,7 @@ foreach ($update in $result.Updates) {
     }
     [void]$updates.Add($update)
 }
-# Report deferred items before a later operation can stop this stage.
+# Report deferred items before a later operation can stop this step.
 if ($manual.Count -gt 0) {
     Write-Warning 'Some updates require separate installation, user interaction or a license response; finish them in Windows Update:'
     $manual | ForEach-Object { Write-Warning $_ }
@@ -41,17 +43,25 @@ if ($updates.Count -gt 0) {
     if ($downloadResult.ResultCode -ne 2) { throw "Windows Update download did not fully succeed (code $($downloadResult.ResultCode))." }
     $installer = $session.CreateUpdateInstaller()
     $installer.Updates = $updates
+    # A new Windows installs updates by itself shortly after the first sign-in.
+    for ($i = 0; $i -lt 120 -and $installer.IsBusy; $i++) {
+        if ($i -eq 0) { Write-Host 'Windows is already installing updates by itself. Waiting up to an hour for that.' }
+        Start-Sleep -Seconds 30
+    }
     if ($installer.IsBusy) {
-        throw 'Another Windows Update installation is in progress. Let it finish, then rerun the Drivers stage.'
+        throw 'Another Windows Update installation is still in progress. Let it finish, then run setup again.'
     }
     if ($installer.RebootRequiredBeforeInstallation) {
-        throw 'Windows Update now requires a restart before installation. Restart and rerun the Drivers stage.'
+        Write-Host 'Windows must restart before it can install these updates.'
+        exit 3010
     }
     $result = $installer.Install()
-    if ($result.ResultCode -ne 2) {
-        $restartGuidance = if ($result.RebootRequired) { ' Restart Windows before retrying the Drivers stage.' } else { '' }
-        throw "Windows Update installation did not fully succeed (code $($result.ResultCode)). Open Windows Update for details.$restartGuidance"
+    $problem = if ($result.ResultCode -ne 2) { "Windows Update installation did not fully succeed (code $($result.ResultCode))." } else { '' }
+    if ($result.RebootRequired) {
+        if ($problem) { Write-Host $problem }
+        Write-Host 'Windows must restart to finish these updates.'
+        exit 3010
     }
-    if ($result.RebootRequired) { throw 'Windows updates require a reboot. Restart and rerun the Drivers stage.' }
+    if ($problem) { throw "$problem Open Windows Update for details." }
 } else { Write-Host 'No automatically installable Windows software updates found.' }
 

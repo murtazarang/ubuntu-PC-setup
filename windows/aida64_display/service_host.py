@@ -1,14 +1,24 @@
-"""SCM host for AX206Panel; installed by the machine-wide service installer.
+"""Entry point of AX206Panel.exe.
 
-This executable entry point must run from an administrator-owned installation,
-not a user-writable LocalAppData directory. No interactive desktop is required.
+Without arguments Windows runs it as the AX206Panel service; with a command it
+is a diagnostic tool. Installed layout, writable by administrators only:
+
+    AX206Panel\\bin\\AX206Panel.exe, bin\\lib\\LibreHardwareMonitorLib.dll
+    AX206Panel\\portrait.yaml, service.json   (yours; kept by upgrades)
+    AX206Panel\\logs\\service.log
 """
+import argparse
 import json
 import logging
 from logging.handlers import RotatingFileHandler
+import os
 from pathlib import Path
+import sys
 
-from lifecycle import DisplayState
+from lifecycle import DisplayState, SingleInstance
+
+BIN = Path(sys.executable).resolve().parent
+APP = BIN.parent
 
 
 class ServiceLifecycle:
@@ -84,25 +94,22 @@ def make_service(service_module, framework):
             return super().SvcOtherEx(control, event_type, data)
 
         def SvcDoRun(self):
-            from panel import main
-            base = Path(__file__).resolve().parent
-            from safe_theme import validate_theme
-            validate_theme(base / 'portrait.yaml')
-            # Config/log paths are fixed at installation, never from an account's
-            # current working directory or interactive user's environment.
-            config = json.loads((base / 'service.json').read_text(encoding='utf-8-sig'))
-            rotation = config['rotation']
-            if type(rotation) is not int or rotation not in (0, 90, 180, 270):
-                raise ValueError('Invalid service rotation')
-            log_dir = Path(config['log_dir'])
-            if not log_dir.is_absolute():
-                raise ValueError('Service log directory must be absolute')
+            log_dir = APP / 'logs'
+            log_dir.mkdir(exist_ok=True)
             handler = RotatingFileHandler(log_dir / 'service.log', maxBytes=2_000_000,
                                           backupCount=2, encoding='utf-8')
             logging.basicConfig(level=logging.INFO, handlers=[handler], force=True)
             logging.info('AX206 Windows service starting')
             try:
-                main(['--rotation', str(rotation)], state=self.state, backend_provider=service_backend)
+                from panel import main
+                from safe_theme import validate_theme
+                theme = APP / 'portrait.yaml'
+                validate_theme(theme)
+                rotation = json.loads((APP / 'service.json').read_text(encoding='utf-8-sig'))['rotation']
+                if type(rotation) is not int or rotation not in (0, 90, 180, 270):
+                    raise ValueError('rotation in service.json must be 0, 90, 180 or 270')
+                main(['--rotation', str(rotation)], state=self.state,
+                     backend_provider=service_backend, theme=theme)
                 if not self.state.stopped.is_set():
                     raise RuntimeError('Panel loop exited without a stop request')
             except Exception:
@@ -115,18 +122,44 @@ def make_service(service_module, framework):
 
 
 def dispatch():
+    import pywintypes
     import servicemanager
     import win32service
     import win32serviceutil
-    import os
-    base = Path(__file__).resolve().parent
-    os.chdir(base)
-    os.environ['AX206_LHM_DLL'] = str(base / 'source' / 'lib' / 'LibreHardwareMonitorLib.dll')
     service = make_service(win32service, win32serviceutil.ServiceFramework)
     servicemanager.Initialize()
     servicemanager.PrepareToHostSingle(service)
-    servicemanager.StartServiceCtrlDispatcher()
+    try:
+        servicemanager.StartServiceCtrlDispatcher()
+    except pywintypes.error as error:
+        if error.winerror != 1063:  # not started by Windows' service manager
+            raise
+        sys.exit('AX206Panel runs as a Windows service. To install it, run AX206Panel-Setup.exe. '
+                 'For diagnostics, run AX206Panel.exe --help.')
+
+
+def main():
+    os.environ['AX206_LHM_DLL'] = str(BIN / 'lib' / 'LibreHardwareMonitorLib.dll')
+    if len(sys.argv) == 1:
+        return dispatch()
+    parser = argparse.ArgumentParser(prog='AX206Panel')
+    commands = parser.add_subparsers(dest='command', required=True)
+    commands.add_parser('info', help='show the display size (stop the service first)')
+    commands.add_parser('test-pattern', help='show colour bars (stop the service first)')
+    commands.add_parser('sensors', help='list every hardware sensor (run as administrator)')
+    commands.add_parser('preview', help='draw the theme with sample values, without a display').add_argument('file')
+    args = parser.parse_args()
+    if args.command == 'preview':
+        from panel import main as panel
+        from safe_theme import validate_theme
+        validate_theme(APP / 'portrait.yaml')
+        return panel(['--preview', args.file], theme=APP / 'portrait.yaml')
+    from ax206panel.__main__ import main as upstream
+    if args.command == 'sensors':
+        return upstream(['--list-sensors'])
+    with SingleInstance():  # the display accepts one program at a time
+        return upstream(['--' + args.command])
 
 
 if __name__ == '__main__':
-    dispatch()
+    sys.exit(main())

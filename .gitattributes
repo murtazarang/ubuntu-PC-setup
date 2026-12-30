@@ -1,0 +1,2 @@
+# The driver's catalog holds hashes of these files, so Git must not change their line endings.
+/windows/aida64_display/usb-driver/** -text

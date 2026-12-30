@@ -14,26 +14,34 @@ if '--release' not in sys.argv:
 third = p.setdefault('3rdparty', {}).setdefault('Extensions', {})
 desired={
   'userSettings':[['advancedUserEnabled','true']],
-  'advancedSettings':[['userResourcesLocation','https://raw.githubusercontent.com/pixeltris/TwitchAdSolutions/master/vaft/vaft-ublock-origin.js']],
   'toOverwrite':{
-    'filters':['twitch.tv##+js(twitch-videoad)'],
+    # The empty list also clears the Twitch filter the previous version put in My filters.
+    'filters':[],
     'filterLists':['user-filters','ublock-filters','ublock-badware','ublock-privacy','ublock-unbreak','ublock-quick-fixes','easylist','easyprivacy','urlhaus-1','plowe-0','fanboy-cookiemonster','ublock-cookies-easylist','easylist-annoyances','ublock-annoyances','fanboy-social']
   }
 }
-released={k:v for k,v in desired.items() if k != 'toOverwrite'}
+# The previous version of this setup also managed a Twitch script and filter.
+previous={
+  **desired,
+  'advancedSettings':[['userResourcesLocation','https://raw.githubusercontent.com/pixeltris/TwitchAdSolutions/master/vaft/vaft-ublock-origin.js']],
+  'toOverwrite':{**desired['toOverwrite'],'filters':['twitch.tv##+js(twitch-videoad)']}
+}
+def without_lists(settings):
+    return {k:v for k,v in settings.items() if k != 'toOverwrite'}
 existing=third.get('uBlock0@raymondhill.net')
-# Accept this setup's earlier list set without treating arbitrary managed data
+# Accept this setup's earlier values without treating arbitrary managed data
 # as ours. ublock-abuse no longer exists in uBO's current assets catalog.
 normalized = json.loads(json.dumps(existing))
 if isinstance(normalized, dict) and isinstance(normalized.get('toOverwrite'), dict):
     lists = normalized['toOverwrite'].get('filterLists')
     if isinstance(lists, list):
         normalized['toOverwrite']['filterLists'] = [x for x in lists if x != 'ublock-abuse']
-if existing is not None and normalized not in (desired,released):
+initial = normalized in (desired, previous)
+if existing is not None and not initial and normalized not in (without_lists(desired), without_lists(previous)):
     raise SystemExit('Different managed uBlock settings found; refusing to overwrite them')
-if len(sys.argv) > 1 and sys.argv[1] == '--release':
-    if existing is not None:
-        existing.pop('toOverwrite', None)
+if '--release' in sys.argv:
+    if existing is not None: third['uBlock0@raymondhill.net']=without_lists(desired)
 else:
-    if existing is None: third['uBlock0@raymondhill.net']=desired
+    # Settings that were already released stay released.
+    third['uBlock0@raymondhill.net']=desired if existing is None or initial else without_lists(desired)
 json.dump(src,sys.stdout,indent=2); print()

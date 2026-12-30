@@ -45,7 +45,7 @@ def cleanup(sources, device):
         logging.warning('Could not turn off display backlight: %s', exc)
 
 
-def main(argv=None, state=None, backend_provider=None):
+def main(argv=None, state=None, backend_provider=None, theme=Path(__file__).with_name('portrait.yaml')):
     parser = argparse.ArgumentParser()
     parser.add_argument('--rotation', type=int, choices=[0,90,180,270], default=270,
                         help='Counterclockwise rotation of portrait image into physical framebuffer')
@@ -54,7 +54,7 @@ def main(argv=None, state=None, backend_provider=None):
     args = parser.parse_args(argv)
     from ax206panel.render.engine import RenderEngine
     from ax206panel.render.theme import load_theme
-    engine = RenderEngine(load_theme(str(Path(__file__).with_name('portrait.yaml'))))
+    engine = RenderEngine(load_theme(str(theme)))
     if args.preview:
         engine.render({'cpu.temp':62, 'cpu.load':38, 'gpu.temp':67,
                        'gpu.load':81, 'ram.percent':54}).save(args.preview)

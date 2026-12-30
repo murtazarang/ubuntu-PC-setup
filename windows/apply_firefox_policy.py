@@ -43,8 +43,8 @@ def merge(policy, release=False, profiles_ini=None):
         if existing is None:
             raise RuntimeError(
                 "Existing uBlock profile detected. Initial managed filters replace personal filters and list choices, "
-                "so no Firefox policies were changed. Keep your current profile; add the requested Twitch filter "
-                "and lists through uBlock's dashboard instead, or explicitly approve replacing those settings."
+                "so no Firefox policies were changed. Keep your current profile; add the requested filter "
+                "lists through uBlock's dashboard instead, or explicitly approve replacing those settings."
             )
     result = subprocess.run(command, input=old, text=True, capture_output=True)
     if result.returncode:

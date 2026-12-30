@@ -35,12 +35,19 @@ if (-not $directDefinition -or -not $installerDefinition) { throw 'Direct instal
 }
 & {
     Invoke-Expression $installerDefinition.Extent.Text
+    . (Join-Path $PSScriptRoot 'Invoke-SilentInstaller.ps1')
+    function Start-Sleep { param($Seconds) }
     function Test-DirectAppInstalled { param($DisplayNamePattern) return $false }
     function New-Item { param($ItemType,[switch]$Force,$Path) }
     function Invoke-WebRequest { param($Uri,$OutFile) }
-    function Start-Process { param($FilePath,[switch]$Wait,[switch]$PassThru) return [pscustomobject]@{ExitCode=0} }
+    function Start-Process {
+        param($FilePath,$ArgumentList,[switch]$PassThru)
+        $process = [pscustomobject]@{Handle=1; ExitCode=0}
+        $process | Add-Member -MemberType ScriptMethod -Name WaitForExit -Value { param($Milliseconds) return $true }
+        return $process
+    }
     $rejected = $false
-    try { Run-Installer 'https://example.invalid/unused.exe' 'unused.exe' -DisplayNamePattern '^Paseo(?:$|\s)' }
+    try { Run-Installer 'https://example.invalid/unused.exe' 'unused.exe' -SilentArguments '/S' -DisplayNamePattern '^Paseo(?:$|\s)' }
     catch { if ($_.Exception.Message -match 'no matching installation') { $rejected=$true } else { throw } }
     if (-not $rejected) { throw 'Unregistered installer result must not count as complete.' }
 }

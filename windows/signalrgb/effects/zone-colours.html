@@ -1,0 +1,75 @@
+<head>
+    <title>Zone Colours</title>
+    <meta description="A grid of zones, each with its own slowly drifting colour. Place one fan in each zone on the Layout page." />
+    <meta publisher="PC Setup" />
+    <meta property="speed" label="Speed" type="number" min="0" max="100" default="50" tooltip="0 holds the picture still">
+    <meta property="columns" label="Columns" type="number" min="1" max="8" default="3" tooltip="Zones from left to right">
+    <meta property="rows" label="Rows" type="number" min="1" max="6" default="2" tooltip="Zones from top to bottom">
+    <meta property="color1" label="Colour 1" type="color" min="0" max="360" default="#6a1cff">
+    <meta property="color2" label="Colour 2" type="color" min="0" max="360" default="#ff1478">
+    <meta property="color3" label="Colour 3" type="color" min="0" max="360" default="#ff9600">
+    <meta property="color4" label="Colour 4" type="color" min="0" max="360" default="#00d2be">
+</head>
+
+<body style="margin: 0; padding: 0; overflow: hidden;">
+    <canvas id="exCanvas" width="320" height="200" style="display: block;"></canvas>
+</body>
+
+<script>
+    const TURN = Math.PI * 2;
+    const ctx = document.getElementById("exCanvas").getContext("2d");
+    let phase = 0;
+    let last;
+
+    function hsl(hex) {
+        const value = parseInt(hex.slice(1), 16);
+        const r = (value >> 16 & 255) / 255, g = (value >> 8 & 255) / 255, b = (value & 255) / 255;
+        const high = Math.max(r, g, b), low = Math.min(r, g, b), range = high - low;
+        const l = (high + low) / 2;
+        if (range === 0) { return { h: 0, s: 0, l: l }; }
+        const h = high === r ? (g - b) / range : high === g ? 2 + (b - r) / range : 4 + (r - g) / range;
+        return { h: h * 60, s: range / (1 - Math.abs(2 * l - 1)), l: l };
+    }
+
+    // The four colours form a ring; "position" 0 to 1 is one trip around it.
+    // Blending by hue keeps the colours in between vivid instead of grey.
+    function ringColor(ring, position, level) {
+        const place = (position % 1) * 4;
+        const from = ring[Math.floor(place)], to = ring[(Math.floor(place) + 1) % 4];
+        const part = place % 1, mix = part * part * (3 - 2 * part);
+        const startHue = from.s === 0 ? to.h : from.h, endHue = to.s === 0 ? from.h : to.h;
+        const turn = ((endHue - startHue) % 360 + 540) % 360 - 180;
+        const hue = startHue + turn * mix;
+        const s = from.s + (to.s - from.s) * mix, l = from.l + (to.l - from.l) * mix;
+        return "hsl(" + (hue + 360) % 360 + "," + s * 100 + "%," + l * level * 100 + "%)";
+    }
+
+    function update(now) {
+        // Long pauses are skipped instead of causing a jump.
+        const seconds = last === undefined ? 0 : Math.min((now - last) / 1000, 0.25);
+        last = now;
+        phase = (phase + seconds * speed / 50 / 60) % 1;
+
+        const ring = [hsl(color1), hsl(color2), hsl(color3), hsl(color4)];
+        for (let row = 0; row < rows; row++) {
+            for (let col = 0; col < columns; col++) {
+                // These steps keep zones that touch far apart on the ring and
+                // give every zone of the usual fan layouts its own colour.
+                const place = col * 0.37 + row * 0.46 + phase;
+                const level = 0.9 + 0.1 * Math.sin((phase * 6 + col * 0.37 + row * 0.21) * TURN);
+                // Whole pixels keep the borders between zones clean.
+                const x = Math.round(col * 320 / columns), y = Math.round(row * 200 / rows);
+                const width = Math.round((col + 1) * 320 / columns) - x;
+                const height = Math.round((row + 1) * 200 / rows) - y;
+                const fill = ctx.createLinearGradient(x, y, x + width, y + height);
+                fill.addColorStop(0, ringColor(ring, place, level));
+                fill.addColorStop(1, ringColor(ring, place + 0.07, level * 0.85));
+                ctx.fillStyle = fill;
+                ctx.fillRect(x, y, width, height);
+            }
+        }
+        window.requestAnimationFrame(update);
+    }
+
+    window.requestAnimationFrame(update);
+</script>

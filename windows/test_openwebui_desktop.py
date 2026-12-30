@@ -30,6 +30,12 @@ class OwnershipTests(unittest.TestCase):
         desktop.stop_record(self.record)
         self.child.wait(timeout=3)
         self.assertIsNotNone(self.child.returncode)
+class ServiceTests(unittest.TestCase):
+    def test_wikipedia_bridge_starts_before_webui_when_configured(self):
+        config={'webui_command':['webui.exe'],'mcpo_command':['mcpo.exe']}
+        self.assertEqual(desktop.ui_services(config),[('wikipedia',8002,['mcpo.exe']),('webui',8080,['webui.exe'])])
+    def test_only_webui_starts_after_wikipedia_removal(self):
+        self.assertEqual(desktop.ui_services({'webui_command':['webui.exe']}),[('webui',8080,['webui.exe'])])
 class EnvironmentTests(unittest.TestCase):
     def test_inherited_cpu_and_auth_flags_do_not_override_managed_gpu(self):
         env=desktop.webui_environment({'hardware':'NvidiaSingle'}, {'USE_SLIM_DOCKER':'true','USE_CUDA_DOCKER':'false','WEBUI_AUTH':'false','OTHER':'keep','SENTENCE_TRANSFORMERS_BACKEND':'openvino','SENTENCE_TRANSFORMERS_MODEL_KWARGS':'{"device":"CPU"}'})

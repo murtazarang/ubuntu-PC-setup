@@ -1,0 +1,77 @@
+<head>
+    <title>Dual Wave</title>
+    <meta description="Two colours sweep across the PC as one smooth, rolling wave." />
+    <meta publisher="PC Setup" />
+    <meta property="speed" label="Speed" type="number" min="0" max="100" default="50" tooltip="0 holds the picture still">
+    <meta property="direction" label="Direction" type="list" values="Right,Left,Down,Up" default="Right">
+    <meta property="firstColor" label="First Colour" type="color" min="0" max="360" default="#00b4ff">
+    <meta property="secondColor" label="Second Colour" type="color" min="0" max="360" default="#ff1464">
+</head>
+
+<body style="margin: 0; padding: 0; overflow: hidden;">
+    <canvas id="exCanvas" width="320" height="200" style="display: block;"></canvas>
+</body>
+
+<script>
+    // LENGTH is the distance between two waves in canvas pixels.
+    const TURN = Math.PI * 2, STOPS = 64, LENGTH = 300;
+    const ctx = document.getElementById("exCanvas").getContext("2d");
+    // The wave front is slanted so fans beside and above each other differ.
+    const directions = {
+        Right: { x: 0.8, y: 0.6 },
+        Left: { x: -0.8, y: 0.6 },
+        Down: { x: 0.6, y: 0.8 },
+        Up: { x: 0.6, y: -0.8 }
+    };
+    let phase = 0;
+    let last;
+
+    // Mixing light instead of screen values keeps the blend bright.
+    function light(hex) {
+        const value = parseInt(hex.slice(1), 16);
+        return [value >> 16 & 255, value >> 8 & 255, value & 255].map(function (part) {
+            return Math.pow(part / 255, 2.2);
+        });
+    }
+
+    function smooth(low, high, value) {
+        const part = Math.min(1, Math.max(0, (value - low) / (high - low)));
+        return part * part * (3 - 2 * part);
+    }
+
+    function waveColor(first, second, position) {
+        // Positions 0 and 0.5 are the two pure colours. They melt together on
+        // the way there, but fade out and in again on the way back. That gives
+        // the wave a clear front and makes each of its positions look different.
+        const place = position - Math.floor(position);
+        const mix = place < 0.5 ? smooth(0.03, 0.47, place) : 1 - smooth(0.7, 0.8, place);
+        const dip = place < 0.5 ? 0 : Math.pow(Math.sin(place * TURN), 2);
+        const level = 1 - 0.94 * dip;
+        const parts = first.map(function (part, i) {
+            return Math.round(255 * Math.pow((part + (second[i] - part) * mix) * level, 1 / 2.2));
+        });
+        return "rgb(" + parts.join(",") + ")";
+    }
+
+    function update(now) {
+        // Long pauses are skipped instead of causing a jump.
+        const seconds = last === undefined ? 0 : Math.min((now - last) / 1000, 0.25);
+        last = now;
+        phase = (phase + seconds * speed / 50 / 7) % 1;
+
+        const way = directions[direction];
+        const first = light(firstColor), second = light(secondColor);
+        // Half of the canvas as seen along the direction of travel.
+        const reach = 160 * Math.abs(way.x) + 100 * Math.abs(way.y);
+        const fill = ctx.createLinearGradient(160 - way.x * reach, 100 - way.y * reach, 160 + way.x * reach, 100 + way.y * reach);
+        for (let i = 0; i <= STOPS; i++) {
+            const position = i / STOPS * 2 * reach / LENGTH - phase;
+            fill.addColorStop(i / STOPS, waveColor(first, second, position));
+        }
+        ctx.fillStyle = fill;
+        ctx.fillRect(0, 0, 320, 200);
+        window.requestAnimationFrame(update);
+    }
+
+    window.requestAnimationFrame(update);
+</script>

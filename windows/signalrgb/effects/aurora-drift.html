@@ -1,0 +1,88 @@
+<head>
+    <title>Aurora Drift</title>
+    <meta description="Slow, layered northern lights that blend three colours over a night sky." />
+    <meta publisher="PC Setup" />
+    <meta property="speed" label="Speed" type="number" min="0" max="100" default="50" tooltip="0 holds the picture still">
+    <meta property="lowerColor" label="Lower Edge" type="color" min="0" max="360" default="#00ff88">
+    <meta property="middleColor" label="Middle" type="color" min="0" max="360" default="#0090ff">
+    <meta property="upperColor" label="Upper Glow" type="color" min="0" max="360" default="#c800ff">
+    <meta property="skyColor" label="Night Sky" type="color" min="0" max="360" default="#140a5a">
+</head>
+
+<body style="margin: 0; padding: 0; overflow: hidden;">
+    <canvas id="exCanvas" width="320" height="200" style="display: block;"></canvas>
+</body>
+
+<script>
+    // The aurora is computed on a small grid and enlarged smoothly.
+    const COLS = 32, ROWS = 20, TURN = Math.PI * 2;
+    const ctx = document.getElementById("exCanvas").getContext("2d");
+    const grid = document.createElement("canvas");
+    grid.width = COLS;
+    grid.height = ROWS;
+    const gridCtx = grid.getContext("2d");
+    const image = gridCtx.createImageData(COLS, ROWS);
+
+    // Listed from back to front. Whole-number rates bring every curtain back to
+    // its start when the shared phase completes a turn, so the loop has no seam.
+    const curtains = [
+        { base: 1.12, tail: 0.50, tint: 0.10, wave: 1.4, fold: 1.1, drift: 1, shimmer: -5, offset: 4.2 },
+        { base: 0.84, tail: 0.46, tint: -0.15, wave: 0.8, fold: 1.7, drift: -3, shimmer: 4, offset: 2.1 },
+        { base: 0.50, tail: 0.44, tint: 0.10, wave: 1.1, fold: 1.3, drift: 2, shimmer: -3, offset: 0.0 }
+    ];
+    let phase = 0;
+    let last;
+
+    function rgb(hex) {
+        const value = parseInt(hex.slice(1), 16);
+        return [value >> 16 & 255, value >> 8 & 255, value & 255];
+    }
+
+    function update(now) {
+        // Long pauses are skipped instead of causing a jump.
+        const seconds = last === undefined ? 0 : Math.min((now - last) / 1000, 0.25);
+        last = now;
+        phase = (phase + seconds * speed / 50 * TURN / 100) % TURN;
+
+        const lower = rgb(lowerColor), middle = rgb(middleColor), upper = rgb(upperColor), sky = rgb(skyColor);
+        const data = image.data;
+        for (let col = 0; col < COLS; col++) {
+            const x = col / (COLS - 1) * TURN;
+            const shapes = curtains.map(function (c) {
+                return {
+                    edge: c.base + 0.13 * Math.sin(x * c.wave + phase * c.drift + c.offset)
+                        + 0.05 * Math.sin(x * c.wave * 2.3 - phase * c.drift * 2 + c.offset),
+                    light: 0.70 + 0.30 * Math.sin(x * c.fold + phase * c.shimmer + c.offset),
+                    tail: c.tail,
+                    tint: c.tint
+                };
+            });
+            for (let row = 0; row < ROWS; row++) {
+                const y = row / (ROWS - 1);
+                let r = sky[0], g = sky[1], b = sky[2];
+                for (const s of shapes) {
+                    // Crisp lower edge, long fading glow above it.
+                    const above = s.edge - y;
+                    const strength = s.light * (above < 0 ? Math.exp(-above * above / 0.004) : Math.exp(-Math.pow(above / s.tail, 2)));
+                    const mix = Math.min(2, Math.max(0, above / s.tail * 2 + s.tint));
+                    const from = mix < 1 ? lower : middle, to = mix < 1 ? middle : upper;
+                    const part = mix < 1 ? mix : mix - 1;
+                    r += (from[0] + (to[0] - from[0]) * part - r) * strength;
+                    g += (from[1] + (to[1] - from[1]) * part - g) * strength;
+                    b += (from[2] + (to[2] - from[2]) * part - b) * strength;
+                }
+                const at = (row * COLS + col) * 4;
+                data[at] = r;
+                data[at + 1] = g;
+                data[at + 2] = b;
+                data[at + 3] = 255;
+            }
+        }
+        gridCtx.putImageData(image, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(grid, 0.5, 0.5, COLS - 1, ROWS - 1, 0, 0, 320, 200);
+        window.requestAnimationFrame(update);
+    }
+
+    window.requestAnimationFrame(update);
+</script>

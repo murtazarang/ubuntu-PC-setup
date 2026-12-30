@@ -37,7 +37,7 @@ if(Test-Path -LiteralPath $state -PathType Leaf){
     $hasText=$record.Contains('model') -and $record['model'] -and $record['model']['kind'] -eq 'text'
 }
 if(-not $shortcut -and -not $hasText){return}
-Write-Host 'Legacy text retirement stops only the recorded Colibri text model. Open WebUI, its image connection, models, history and Wikipedia are kept.'
+Write-Host 'Legacy text retirement stops only the recorded Colibri text model. Open WebUI, its image connection, models and history are kept.'
 if($shortcut){Write-Host "Archive setup-owned shortcut: $shortcut"}
 if((Read-Host 'Type RETIRE TEXT to proceed, or Enter to keep old text launchers/processes') -cne 'RETIRE TEXT'){
     Write-Host 'Legacy text retirement skipped.'

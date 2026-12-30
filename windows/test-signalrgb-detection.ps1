@@ -10,6 +10,7 @@ foreach ($name in @('Test-DirectAppInstalled', 'Test-SignalRgbInstalled', 'Run-I
     if (-not $definition) { throw "Required function missing: $name" }
     Invoke-Expression $definition.Extent.Text
 }
+. (Join-Path $PSScriptRoot 'Invoke-SilentInstaller.ps1')
 $SignalRgbFixture = @{}
 function Reset-Fixture {
     $SignalRgbFixture.Clear()
@@ -17,6 +18,9 @@ function Reset-Fixture {
     $SignalRgbFixture.Directories = @()
     $SignalRgbFixture.RegistryPresent = $false
     $SignalRgbFixture.CreateLauncher = $false
+    $SignalRgbFixture.RegisteredAfterSleeps = 0
+    $SignalRgbFixture.Sleeps = 0
+    $SignalRgbFixture.Arguments = ''
     $SignalRgbFixture.Downloads = 0
     $SignalRgbFixture.Starts = 0
 }
@@ -49,21 +53,29 @@ function Invoke-WebRequest {
     if ($Uri -ne 'https://release.signalrgb.com/Install_SignalRgb.exe') { throw "Unexpected URL: $Uri" }
     $SignalRgbFixture.Downloads++
 }
+function Start-Sleep {
+    param($Seconds)
+    $SignalRgbFixture.Sleeps++
+    if ($SignalRgbFixture.Sleeps -eq $SignalRgbFixture.RegisteredAfterSleeps) { $SignalRgbFixture.RegistryPresent = $true }
+}
 function Start-Process {
-    param([string]$FilePath, [switch]$Wait, [switch]$PassThru)
+    param([string]$FilePath, $ArgumentList, [switch]$PassThru)
     $SignalRgbFixture.Starts++
+    $SignalRgbFixture.Arguments = $ArgumentList -join ' '
     if ($SignalRgbFixture.CreateLauncher) {
         $version = Join-Path $env:LOCALAPPDATA 'VortexEngine\app-2.5.86'
         $SignalRgbFixture.Directories = @($version)
         $SignalRgbFixture.Paths = @((Join-Path $version 'SignalRgb.exe'))
     }
-    return [pscustomobject]@{ ExitCode = 0 }
+    $process = [pscustomobject]@{ Handle = 1; ExitCode = 0 }
+    $process | Add-Member -MemberType ScriptMethod -Name WaitForExit -Value { param($Milliseconds) return $true }
+    return $process
 }
 function Assert-Equal($Actual, $Expected, [string]$Message) {
     if ($Actual -ne $Expected) { throw "$Message (actual=$Actual expected=$Expected)" }
 }
 function Invoke-FixtureInstaller {
-    Run-Installer 'https://release.signalrgb.com/Install_SignalRgb.exe' 'Install_SignalRgb.exe' -DisplayNamePattern '^SignalRGB(?:$|\s)' -SignalRgb
+    Run-Installer 'https://release.signalrgb.com/Install_SignalRgb.exe' 'Install_SignalRgb.exe' -SilentArguments '--silent' -DisplayNamePattern '^SignalRGB(?:$|\s)' -SignalRgb
 }
 
 # Both spelling variants and root/versioned locations must skip reinstall.
@@ -90,16 +102,19 @@ $cases++
 
 Reset-Fixture
 $SignalRgbFixture.CreateLauncher = $true
+$SignalRgbFixture.RegisteredAfterSleeps = 4
 Invoke-FixtureInstaller
+Assert-Equal $SignalRgbFixture.Arguments '--silent' 'Fresh install must be silent'
 Assert-Equal $SignalRgbFixture.Downloads 1 'Fresh install must download once'
 Assert-Equal $SignalRgbFixture.Starts 1 'Fresh install must run once'
-Assert-Equal $SignalRgbFixture.Paths.Count 1 'Versioned executable should satisfy post-install check without registration'
+Assert-Equal $SignalRgbFixture.Sleeps 4 'Files that appear before the registration must not end the wait'
 $cases++
 
 Reset-Fixture
 $caught = $false
 try { Invoke-FixtureInstaller } catch { $caught = $_.Exception.Message -like '*no matching installation*' }
-Assert-Equal $caught $true 'Missing launcher and registry after success must fail clearly'
+Assert-Equal $caught $true 'Missing registration after success must fail clearly'
+Assert-Equal $SignalRgbFixture.Sleeps 120 'The wait for the registration must be limited'
 Assert-Equal $SignalRgbFixture.Starts 1 'Missing installation should still have attempted one installer'
 $cases++
 $global:LASTEXITCODE = 0

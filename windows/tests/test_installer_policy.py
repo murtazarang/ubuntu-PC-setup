@@ -1,11 +1,12 @@
 import pathlib
+import re
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 class InstallerPolicyTests(unittest.TestCase):
     def test_winget_install_does_not_upgrade_existing_apps(self):
-        for name in ('Install-Apps.ps1', 'Bootstrap.ps1'):
+        for name in ('Install-Apps.ps1', 'Start-Setup.ps1'):
             text = (ROOT / name).read_text(encoding='utf-8')
             self.assertIn('--no-upgrade', text)
             self.assertIn('0x8A150061', text)
@@ -25,12 +26,16 @@ if __name__ == '__main__':
     unittest.main()
 
 class LauncherTests(unittest.TestCase):
-    def test_launcher_fetches_archive_without_needing_git(self):
-        text = (ROOT / 'run.ps1').read_text(encoding='utf-8')
-        self.assertIn('archive/refs/heads/main.zip', text)
-        self.assertIn('NvidiaSingle', text)
-        self.assertIn('NvidiaDual', text)
-        self.assertIn('Intel', text)
-        self.assertIn("'Drivers'", text)
-        self.assertIn("'Desktop'", text)
-        self.assertNotIn('git clone', text)
+    def test_file_names_match_everywhere(self):
+        script = (ROOT / 'installer/PC-Setup.iss').read_text(encoding='utf-8')
+        built = dict(re.findall(r'Hardware == "(\w+)"\n  #define FileName "([\w-]+)"', script))
+        self.assertEqual(built, {'NvidiaSingle': 'PC-3080-Setup', 'Intel': 'PC-B580-Setup', 'NvidiaDual': 'PC-3060-Setup'})
+        for name in ('run.ps1', 'Start-Setup.ps1'):
+            text = (ROOT / name).read_text(encoding='utf-8')
+            for hardware, file in built.items():
+                self.assertIn(f"{hardware} = '{file}.exe'", text)
+
+    def test_scripts_for_windows_powershell_are_ascii(self):
+        # Windows PowerShell 5.1 reads a file without a byte order mark in the local code page.
+        for name in ('run.ps1', 'Start-Setup.ps1', 'installer/build.ps1'):
+            self.assertTrue((ROOT / name).read_bytes().isascii(), name)

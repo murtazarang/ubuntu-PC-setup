@@ -20,11 +20,14 @@ class Tests(unittest.TestCase):
             data = json.loads(path.read_text())
             self.assertTrue(data["policies"]["DisableTelemetry"])
             self.assertEqual(len(data["policies"]["ExtensionSettings"]), 3)
+            for removed in ("twitch", "vaft"):
+                self.assertNotIn(removed, path.read_text().lower())
+            u = data["policies"]["3rdparty"]["Extensions"]["uBlock0@raymondhill.net"]
+            self.assertIn("ublock-filters", u["toOverwrite"]["filterLists"])
             m.merge(path, True)
             data = json.loads(path.read_text())
             u = data["policies"]["3rdparty"]["Extensions"]["uBlock0@raymondhill.net"]
-            self.assertNotIn("toOverwrite", u)
-            self.assertIn("advancedSettings", u)
+            self.assertEqual(u, {"userSettings": [["advancedUserEnabled", "true"]]})
             self.assertTrue(data["policies"]["DisableTelemetry"])
 
     def test_conflict_does_not_replace_file(self):

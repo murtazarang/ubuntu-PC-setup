@@ -87,6 +87,14 @@ def webui_environment(config, inherited):
     return env
 
 
+def ui_services(config):
+    services = [('webui', 8080, config['webui_command'])]
+    # The migration drops mcpo_command once offline Wikipedia is removed.
+    if 'mcpo_command' in config:
+        services.insert(0, ('wikipedia', 8002, config['mcpo_command']))
+    return services
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('action', choices=['text', 'image', 'stop', 'ui'])
@@ -147,8 +155,7 @@ def main():
             subprocess.run([sys.executable, str(root / 'openwebui_gpu.py'), 'verify-openvino'],
                            env=env, cwd=root, check=True, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
         env['DATA_DIR'] = str(root / 'data')
-        for name, port, command in [('wikipedia', 8002, config['mcpo_command']),
-                                    ('webui', 8080, config['webui_command'])]:
+        for name, port, command in ui_services(config):
             if not owned_process(state.get(name, {})):
                 state[name] = start(command, port, root, name, env)
                 save()

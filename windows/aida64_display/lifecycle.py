@@ -52,6 +52,8 @@ class SingleInstance:
             ctypes.set_last_error(0)
             self.handle = self.kernel.CreateMutexW(None, False, 'Global\\AX206Panel-1908-0102')
             if not self.handle:
+                if ctypes.get_last_error() == 5:  # held by the service, which runs as SYSTEM
+                    raise RuntimeError('An AX206 panel is already running on this computer.')
                 raise ctypes.WinError(ctypes.get_last_error())
             if ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS
                 self.kernel.CloseHandle(self.handle)

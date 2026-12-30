@@ -13,7 +13,8 @@ function Reset-Fixture {
     $WindowsUpdateTestFixture.SearchResultCode = 2
     $WindowsUpdateTestFixture.DownloadResultCode = 2
     $WindowsUpdateTestFixture.InstallResultCode = 2
-    $WindowsUpdateTestFixture.InstallerBusy = $false
+    $WindowsUpdateTestFixture.BusyChecks = 0
+    $WindowsUpdateTestFixture.Sleeps = 0
     $WindowsUpdateTestFixture.RestartBeforeInstall = $false
     $WindowsUpdateTestFixture.PendingRestart = $false
     $WindowsUpdateTestFixture.InstallRestart = $false
@@ -22,6 +23,13 @@ function Reset-Fixture {
     $WindowsUpdateTestFixture.InstallCalls = 0
     $WindowsUpdateTestFixture.OfferedUpdates = @()
     $WindowsUpdateTestFixture.SelectedUpdates = [System.Collections.ArrayList]::new()
+}
+function Start-Sleep { param($Seconds) $WindowsUpdateTestFixture.Sleeps++ }
+# Returns the exit code; 3010 means that Windows must restart first.
+function Invoke-Updates {
+    $global:LASTEXITCODE = 0
+    & $target 3>$null 6>$null
+    return $LASTEXITCODE
 }
 function New-FixtureUpdate([string]$Title, [int]$Impact = 0) {
     [pscustomobject]@{
@@ -64,9 +72,9 @@ function New-Object {
             $session | Add-Member ScriptMethod CreateUpdateInstaller {
                 $installer = [pscustomobject]@{
                     Updates = $null
-                    IsBusy = $WindowsUpdateTestFixture.InstallerBusy
                     RebootRequiredBeforeInstallation = $WindowsUpdateTestFixture.RestartBeforeInstall
                 }
+                $installer | Add-Member ScriptProperty IsBusy { return $WindowsUpdateTestFixture.Sleeps -lt $WindowsUpdateTestFixture.BusyChecks }
                 $installer | Add-Member ScriptMethod Install {
                     $WindowsUpdateTestFixture.InstallCalls++
                     return [pscustomobject]@{
@@ -84,13 +92,7 @@ function New-Object {
 
 Reset-Fixture
 $WindowsUpdateTestFixture.PendingRestart = $true
-$caught = $false
-$actualError = '<no error>'
-try { & $target } catch {
-    $actualError = $_.Exception.Message
-    $caught = $actualError -like '*pending update restart*'
-}
-Assert-True $caught "Pending restart must stop with actionable guidance. Actual: $actualError"
+Assert-True ((Invoke-Updates) -eq 3010) 'A pending restart must be asked for.'
 Assert-True ($WindowsUpdateTestFixture.SessionCalls -eq 0) 'Pending restart must stop before scanning.'
 
 Reset-Fixture
@@ -110,36 +112,36 @@ Assert-True ($WindowsUpdateTestFixture.DownloadCalls -eq 1 -and $WindowsUpdateTe
 Reset-Fixture
 $WindowsUpdateTestFixture.OfferedUpdates = @((New-FixtureUpdate 'Regular'))
 $WindowsUpdateTestFixture.InstallRestart = $true
-$caught = $false
-$actualError = '<no error>'
-try { & $target } catch {
-    $actualError = $_.Exception.Message
-    $caught = $actualError -like '*require a reboot*'
-}
-Assert-True $caught "New restart requirement must stop the enclosing stage. Actual: $actualError"
+Assert-True ((Invoke-Updates) -eq 3010) 'Installed updates that need a restart must ask for it.'
+
+Reset-Fixture
+$WindowsUpdateTestFixture.OfferedUpdates = @((New-FixtureUpdate 'Regular'))
+Assert-True ((Invoke-Updates) -eq 0 -and $WindowsUpdateTestFixture.InstallCalls -eq 1) 'Updates without a restart must simply finish.'
 foreach ($searchCode in @(3, 4)) {
     Reset-Fixture
     $WindowsUpdateTestFixture.SearchResultCode = $searchCode
     $WindowsUpdateTestFixture.OfferedUpdates = @((New-FixtureUpdate 'Must not install'))
     $caught = $false
-    try { & $target } catch { $caught = $_.Exception.Message -like '*search did not fully succeed*rerun the Drivers stage*' }
+    try { & $target } catch { $caught = $_.Exception.Message -like '*search did not fully succeed*run setup again*' }
     Assert-True $caught 'Partial or failed search must stop with retry guidance.'
     Assert-True ($WindowsUpdateTestFixture.DownloadCalls -eq 0 -and $WindowsUpdateTestFixture.InstallCalls -eq 0) 'Failed search must not download or install.'
 }
-foreach ($condition in @('InstallerBusy', 'RestartBeforeInstall')) {
-    Reset-Fixture
-    $WindowsUpdateTestFixture[$condition] = $true
-    $WindowsUpdateTestFixture.OfferedUpdates = @((New-FixtureUpdate 'Regular'))
-    $caught = $false
-    try { & $target } catch {
-        $message = $_.Exception.Message
-        $caught = if ($condition -eq 'InstallerBusy') {
-            $message -like '*installation is in progress*rerun the Drivers stage*'
-        } else { $message -like '*restart before installation*rerun the Drivers stage*' }
-    }
-    Assert-True $caught "Installer precondition $condition must stop with recovery guidance."
-    Assert-True ($WindowsUpdateTestFixture.DownloadCalls -eq 1 -and $WindowsUpdateTestFixture.InstallCalls -eq 0) 'New precondition after download must prevent installation.'
-}
+Reset-Fixture
+$WindowsUpdateTestFixture.RestartBeforeInstall = $true
+$WindowsUpdateTestFixture.OfferedUpdates = @((New-FixtureUpdate 'Regular'))
+Assert-True ((Invoke-Updates) -eq 3010 -and $WindowsUpdateTestFixture.InstallCalls -eq 0) 'A restart needed before installation must be asked for.'
+
+# Windows installs updates by itself after the first sign-in: wait for it, but not forever.
+Reset-Fixture
+$WindowsUpdateTestFixture.OfferedUpdates = @((New-FixtureUpdate 'Regular'))
+$WindowsUpdateTestFixture.BusyChecks = 3
+Assert-True ((Invoke-Updates) -eq 0 -and $WindowsUpdateTestFixture.Sleeps -eq 3 -and $WindowsUpdateTestFixture.InstallCalls -eq 1) 'Setup must install its updates once Windows is done.'
+Reset-Fixture
+$WindowsUpdateTestFixture.OfferedUpdates = @((New-FixtureUpdate 'Regular'))
+$WindowsUpdateTestFixture.BusyChecks = 100000
+$caught = $false
+try { $null = Invoke-Updates } catch { $caught = $_.Exception.Message -like '*still in progress*run setup again*' }
+Assert-True ($caught -and $WindowsUpdateTestFixture.InstallCalls -eq 0) 'An installation that never ends must stop this step.'
 # Deferred names must survive an unrelated download failure.
 Reset-Fixture
 $WindowsUpdateTestFixture.OfferedUpdates = @((New-FixtureUpdate 'Regular'), (New-FixtureUpdate 'Deferred exclusive' 2))
@@ -147,28 +149,23 @@ $WindowsUpdateTestFixture.DownloadResultCode = 4
 $warnings = @()
 $caught = $false
 try { & $target -WarningVariable warnings 3>$null } catch { $caught = $_.Exception.Message -like '*download did not fully succeed*' }
-Assert-True $caught 'Failed download must still stop the stage.'
+Assert-True $caught 'Failed download must still stop the step.'
 Assert-True (($warnings | Out-String) -like '*Deferred exclusive*') 'Deferred names must be shown before download failure.'
 Assert-True ($WindowsUpdateTestFixture.InstallCalls -eq 0) 'Failed download must not install.'
 
-# A partially successful install may also require a restart. Retain both facts.
+# A partially successful install that needs a restart is tried again after it.
 Reset-Fixture
 $WindowsUpdateTestFixture.OfferedUpdates = @((New-FixtureUpdate 'Regular'))
 $WindowsUpdateTestFixture.InstallResultCode = 3
 $WindowsUpdateTestFixture.InstallRestart = $true
-$caught = $false
-try { & $target } catch {
-    $caught = $_.Exception.Message -like '*installation did not fully succeed*Restart Windows before retrying*'
-}
-Assert-True $caught 'Partial install with restart must report both failure and restart guidance.'
+Assert-True ((Invoke-Updates) -eq 3010) 'A partial install that needs a restart must ask for it.'
 
 Reset-Fixture
 $WindowsUpdateTestFixture.OfferedUpdates = @((New-FixtureUpdate 'Regular'))
 $WindowsUpdateTestFixture.InstallResultCode = 4
 $caught = $false
-try { & $target } catch {
-    $caught = $_.Exception.Message -like '*installation did not fully succeed*' -and $_.Exception.Message -notlike '*Restart Windows before retrying*'
-}
-Assert-True $caught 'Failed install without restart must not invent a restart requirement.'
-Write-Host 'Eleven mocked Windows Update runtime cases passed; no Windows Update operation ran.'  
+try { $null = Invoke-Updates } catch { $caught = $_.Exception.Message -like '*installation did not fully succeed*' }
+Assert-True $caught 'Failed install without restart must fail, not ask for a restart.'
+$global:LASTEXITCODE = 0
+Write-Host 'Mocked Windows Update runtime cases passed; no Windows Update operation ran.'  
 

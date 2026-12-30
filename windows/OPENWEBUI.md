@@ -1,14 +1,16 @@
 # Local AI desktop (native Windows)
 
-The Desktop stage uses Colibri + Open WebUI, **not Oh My Pi**. Python is managed in a separate uv environment. It does not use WSL/Docker, replace drivers, configure Tailscale, or expose servers beyond localhost.
+**Retired:** Windows setup now installs [Unsloth Desktop](../docs/unsloth-local-ai.md) instead of the setup described below, and `Install-OpenWebUI.ps1` no longer works on a new PC because it needs the offline Wikipedia files that setup no longer installs.
 
-1. On a fresh installation, run the normal Desktop setup. A local Wikipedia archive can be reused after checksum verification. Existing PCs use the separate migration below.
+It used Colibri + Open WebUI, **not Oh My Pi**. Python is managed in a separate uv environment. It does not use WSL/Docker, replace drivers, configure Tailscale, or expose servers beyond localhost.
+
+1. A local Wikipedia archive can be reused after checksum verification. Existing PCs use the separate migration below.
 2. Double-click **Colibri Serve** for text or **Colibri Serve Image** for pictures. The model loads in the background; a successful shortcut launch does not mean weights are ready. Loading errors are recorded in `text.log` or `image.log` in the setup directory. Starting one stops the other only if this setup recorded and still recognizes that process. An unrelated server occupying the port is left alone.
 3. Double-click **Open WebUI**. First launch can take several minutes; its log is `%LOCALAPPDATA%\OpenWebUI-PC-Setup\webui.log`. Create the first local account in the browser. No cloud account is required.
 4. Double-click **Finish Open WebUI Setup**, sign in to that local account when prompted, and wait for complete skill import and verification. All three original repositories are retained on disk, including reference files and scripts. A skill definition does not by itself execute its optional tools or make cloud APIs available.
 5. Use **Stop Colibri Model** to release RAM/VRAM. No terminal has to stay open. Choose the other Serve shortcut to switch models; the Open WebUI model picker does not load/unload Colibri weights.
 
-Full collections: K-Dense-AI scientific-agent-skills, K-Dense-AI claude-scientific-writer, GarethManning education-agent-skills. Fresh setup performs no legacy discovery or cleanup. The separate existing-PC migration explicitly deletes identified old skill copies and old-owned app data first, including edits, after exact runtime confirmation. It protects Wikipedia and unrelated/new-stack data.
+Full collections: K-Dense-AI scientific-agent-skills, K-Dense-AI claude-scientific-writer, GarethManning education-agent-skills. Fresh setup performs no legacy discovery or cleanup. The separate existing-PC migration explicitly deletes identified old skill copies and old-owned app data first, including edits, after exact runtime confirmation. It leaves unrelated data alone and [offers to delete offline Wikipedia](MIGRATE-AI.md) in a separate, confirmed step.
 
 The Wikipedia bridge is OpenZIM MCP 3.4.0 through Open WebUI's mcpo 0.0.20. WebUI 0.13.4 runs on Python 3.11. Ports: text8000, image8001, Wikipedia8002, WebUI8080; all loopback only. The fixed data directory preserves chats/accounts across reruns. Existing desktop/runtime configuration is preserved rather than reset.
 
@@ -34,7 +36,7 @@ Fresh retrieval defaults use BAAI/bge-small-en-v1.5 and cross-encoder/ms-marco-M
 
 ### Existing PCs
 
-Fresh setup and its Finish shortcut only install/configure the new stack. They do not discover or uninstall old software. For an existing PC, follow [MIGRATE-AI.md](MIGRATE-AI.md) and its separate AI-only launcher, not the full Desktop stage.
+Fresh setup and its Finish shortcut only install/configure the new stack. They do not discover or uninstall old software. For an existing PC, follow [MIGRATE-AI.md](MIGRATE-AI.md) and its separate AI-only launcher, not the full setup.
 
 ### Fresh first-use command
 

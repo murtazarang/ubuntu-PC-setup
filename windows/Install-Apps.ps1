@@ -3,6 +3,7 @@
 param()
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'Invoke-SilentInstaller.ps1')
 if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
     throw 'WinGet is unavailable. Install or repair Microsoft App Installer, then rerun.'
 }
@@ -10,9 +11,6 @@ function Install-WingetApp([string]$Id) {
     Write-Host "Installing $Id ..."
     $installArgs = @('install','--exact','--id',$Id,'--source','winget',
         '--accept-source-agreements','--accept-package-agreements','--disable-interactivity','--no-upgrade')
-    # Mozilla's WinGet entry also offers MSIX. The JSON-policy stage needs the
-    # unpackaged desktop build. Keep --no-upgrade to preserve recognized installs.
-    if ($Id -eq 'Mozilla.Firefox') { $installArgs += @('--installer-type','exe') }
     & winget.exe @installArgs
     $code = '0x{0:X8}' -f ([long]$LASTEXITCODE -band 0xFFFFFFFFL)
     # APPINSTALLER_CLI_ERROR_INSTALL_ALREADY_INSTALLED
@@ -44,7 +42,7 @@ function Test-SignalRgbInstalled {
     }
     return $false
 }
-function Run-Installer([string]$Uri, [string]$Name, [string]$ExpectedSha256 = '', [string]$DisplayNamePattern, [switch]$SignalRgb) {
+function Run-Installer([string]$Uri, [string]$Name, [string[]]$SilentArguments, [string]$ExpectedSha256 = '', [string]$DisplayNamePattern, [switch]$SignalRgb) {
     if (-not $DisplayNamePattern) { throw 'An application detection pattern is required.' }
     if ((Test-DirectAppInstalled $DisplayNamePattern) -or ($SignalRgb -and (Test-SignalRgbInstalled))) {
         Write-Host "$Name installation detected; preserving the installed version."
@@ -59,13 +57,8 @@ function Run-Installer([string]$Uri, [string]$Name, [string]$ExpectedSha256 = ''
         $actual = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
         if ($actual -ne $ExpectedSha256) { throw "SHA-256 mismatch for $Name" }
     }
-    Write-Host "Starting $Name. Complete any installer prompts. Uncheck Launch at the end if offered."
-    Write-Host 'Setup waits for the installer and its child processes. If the installed app opens and setup keeps waiting, close that app to continue.'
-    $p = Start-Process -FilePath $file -Wait -PassThru
-    if ($p.ExitCode -ne 0) { throw "$Name exited with code $($p.ExitCode); check the installer result before rerunning." }
-    if (-not ((Test-DirectAppInstalled $DisplayNamePattern) -or ($SignalRgb -and (Test-SignalRgbInstalled)))) {
-        throw "$Name returned but no matching installation is registered. Complete any remaining installer prompts before retrying."
-    }
+    # Check the registration only: SignalRGB's files appear before its installation is complete.
+    Invoke-SilentInstaller -Name $Name -FilePath $file -ArgumentList $SilentArguments -Installed { Test-DirectAppInstalled $DisplayNamePattern }
 }
 function Test-SpotifyInstalled {
     # Preserve either an existing Win32 installation or the user's Store package.
@@ -95,15 +88,25 @@ function Install-Spotify {
     if (-not (Test-SpotifyInstalled)) { throw 'Spotify installation returned without a detectable installation.' }
 }
 $packages = @(
-    'Git.Git', 'astral-sh.uv', 'Mozilla.Firefox', 'Valve.Steam',
-    'Stremio.Stremio', 'Microsoft.VisualStudioCode',
+    'Git.Git', 'Mozilla.Firefox', 'Microsoft.VisualStudioCode',
     'Microsoft.PowerToys', '7zip.7zip',
     'Microsoft.DotNet.DesktopRuntime.10', 'Microsoft.VCRedist.2015+.x64'
 )
 foreach ($app in $packages) { Install-WingetApp $app }
+# https://docs.astral.sh/uv/getting-started/installation/
+if (-not (Get-Command uv.exe -CommandType Application -ErrorAction SilentlyContinue)) {
+    Write-Host 'Installing uv ...'
+    & powershell.exe -ExecutionPolicy ByPass -c 'irm https://astral.sh/uv/install.ps1 | iex'
+    if ($LASTEXITCODE -ne 0) { throw "uv installer failed, exit code $LASTEXITCODE" }
+}
+# Google replaces Chrome's installer at a fixed address, so right after a Chrome
+# release WinGet's recorded hash may not match yet. That must not stop the rest.
+try { Install-WingetApp 'Google.Chrome' }
+catch { Write-Warning "Chrome was not installed: $($_.Exception.Message). Setup continues; run setup again later or install Chrome from https://www.google.com/chrome/." }
 Install-Spotify
-# Use the exact SignalRGB installer supplied by the user.
-Run-Installer 'https://release.signalrgb.com/Install_SignalRgb.exe' 'Install_SignalRgb.exe' -DisplayNamePattern '^SignalRGB(?:$|\s)' -SignalRgb
-Write-Host 'Application installer stage finished.'
+# Use the exact SignalRGB installer supplied by the user. It is a Squirrel installer; --silent also keeps the app closed.
+# https://github.com/microsoft/winget-pkgs/tree/master/manifests/w/WhirlwindFX/SignalRgb
+Run-Installer 'https://release.signalrgb.com/Install_SignalRgb.exe' 'Install_SignalRgb.exe' -SilentArguments '--silent' -DisplayNamePattern '^SignalRGB(?:$|\s)' -SignalRgb
+Write-Host 'The applications are installed.'
 
 

@@ -1,2 +1,7 @@
 __pycache__/
 *.py[cod]
+# Vendor installer: over GitHub's 100 MB limit; Install-ZeusCast.ps1 downloads it.
+/assets/B580/*.exe
+# Built on Windows by build.ps1.
+/windows/aida64_display/dist/
+/windows/installer/dist/

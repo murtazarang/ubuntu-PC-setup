@@ -49,14 +49,20 @@ def save(path, data):
             os.unlink(temporary)
 
 
+def load(path):
+    # PowerToys fills in its defaults for missing settings, so a PC where it was
+    # never opened starts empty. Any other problem must raise.
+    try:
+        text = path.read_text(encoding='utf-8-sig')
+    except FileNotFoundError:
+        return {}
+    return json.loads(text)
+
+
 def configure(directory):
     general_path = directory / 'settings.json'
     launcher_path = directory / 'PowerToys Run' / 'settings.json'
-    if not general_path.exists():
-        raise ValueError('Start PowerToys once and then close it before configuring')
-    general = json.loads(general_path.read_text(encoding='utf-8-sig'))
-    launcher = json.loads(launcher_path.read_text(encoding='utf-8-sig')) if launcher_path.exists() else {}
-    general, launcher = merged(general, launcher)
+    general, launcher = merged(load(general_path), load(launcher_path))
     save(general_path, general)
     save(launcher_path, launcher)
 

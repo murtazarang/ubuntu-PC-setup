@@ -1,24 +1,52 @@
-# Existing Windows PC: migrate local text AI
+# Existing Windows PC: move to Unsloth Desktop
 
-Use this AI-only path on an existing PC. A clean Windows install uses the separate desktop installer and does not perform legacy cleanup. Close old Strata, XeStrata, Paseo and OMP sessions before starting. In PowerShell as administrator under the existing user's account:
+Use this on a PC that already has an older version of this setup. It replaces the old local text AI with Unsloth Desktop and Qwen4-35B-A3B, and offers to delete the old Hermes setup, its models and offline Wikipedia. A clean Windows installation uses the [normal setup](README.md) instead.
+
+Close Hermes and any old Strata, XeStrata, Paseo or OMP windows first. If you have used Open WebUI since Windows started, restart Windows, because it keeps running in the background. Then open PowerShell as administrator, under your usual account, and run:
 
 ```powershell
 irm https://raw.githubusercontent.com/murtazarang/ubuntu-PC-setup/main/windows/migrate-ai.ps1 | iex
 ```
 
-Choose the hardware profile when prompted. The launcher uses existing PowerShell 7, uv, Git and curl, fetches the companion scripts and invokes `Migrate-ExistingAI.ps1`. It does not run Windows Update, reinstall drivers or desktop apps, modify Firefox or format disks.
+Choose your PC when asked. The PC needs PowerShell 7, uv, Git and WinGet from the earlier setup. `migrate-ai.ps1` downloads the current files and runs `Migrate-ExistingAI.ps1`. It does not run Windows Update or change drivers, other desktop apps or Firefox.
 
 ## What happens
 
-1. Check the existing Wikipedia manifest, if present, and pass its archive directory to the new installer. A conflicting explicit path, malformed/linked manifest, or a cleanup target overlapping protected data stops the migration. A known unregistered `.zim` or `.zim.part` inside a deletion root also stops cleanup so it can be relocated deliberately. The archive and partial download are not moved or deleted; the reference installer verifies the complete archive or resumes the same partial.
-2. Inventory the legacy runtime/download directories, old skill roots, and OMP install. On explicit confirmation, uninstall Paseo, remove the listed Strata/XeStrata runtime/download directories, then remove confirmed old skill/app data and the identified OMP install. Directory confirmation covers all contents inside the listed root, including modifications, settings and history; these deletions are permanent. Unknown/shared paths are not automatically deleted. Node, Bun, shared packages, outside cache directories, and unrelated apps are not removed.
-3. Install managed Hermes, the approved llama.cpp profile and model, and the staged scientific/writer/education skills. Set up the local OpenZIM connection and **Start Local AI** / **Stop Local AI** shortcuts. The migration does not start or switch text/image model servers.
-4. After the new installation succeeds, an optional `RETIRE TEXT` prompt can archive the matching setup-owned **Colibri Serve** text shortcut and stop its recorded text server. It leaves the **Colibri Serve Image** and **Stop Colibri Model** shortcuts and the existing **Open WebUI** image front end, its data and bridge intact. It does not delete Colibri files or model weights. Do not run the old Colibri image stack and the new text stack together if they compete for the same GPU; stop the workload you are not using.
+1. **Older AI apps.** Strata, XeStrata, Paseo, OMP and the old skill folders are listed and deleted after you confirm each step. This includes their settings, history and your changes inside those folders. Declining one of these steps stops the migration. If a Wikipedia archive is found inside one of these folders, the migration stops so that you can move or delete it yourself.
+2. **Unsloth Desktop and the skills.** The app and the writing, science and education skills are installed. The model is not downloaded yet.
+3. **Old Hermes setup and Wikipedia.** The script lists each folder and file with its size, then asks you to type `DELETE HERMES AND WIKIPEDIA`. Anything else keeps all of it, and the migration continues.
+4. **The model.** It is downloaded after the old files are gone, so their disk space can be used. If you kept the old files, you may need to free space yourself.
+5. **Old Colibri text shortcut.** Type `RETIRE TEXT` to archive the **Colibri Serve** shortcut and stop its text model, or press Enter to keep it.
 
-**If replacement installation fails, the older OMP/Paseo/Strata stack may already be gone.** This is not a rollback-capable migration. The Colibri/Open WebUI image workflow, Wikipedia, and unrelated data are not uninstall targets. Rerun the AI-only migration after addressing the actual error. Declining a required legacy deletion stops migration; declining optional text retirement keeps the old text launcher.
+Unsloth finishes its own setup the first time you open it, so stay online for that.
 
-Download staging remains under `%LOCALAPPDATA%\PC-Setup\AI-Migration`. The ordinary **Start Local AI** shortcut runs Hermes and the configured llama.cpp server; opening **Stop Local AI** stops the managed text workload. Existing Open WebUI chat history, indexes and settings are not imported into Hermes.
+**If a step fails, the older apps may already be deleted.** Nothing is restored automatically. Fix the reported problem and run the same command again.
 
-## Verification boundary
+## What deleting Hermes and Wikipedia removes
 
-Migration fixtures use inert helpers and disposable directories for ordering, decline handling, corpus and model-path protection, and installation failure handling. They do not run real uninstallers, download the full corpus or model, or test GPU output on these PCs. On the actual PC, open a native Hermes skill and check a real offline Wikipedia tool result before retiring old text launchers; the new launcher is independent of the preserved image workflow.
+- `%LOCALAPPDATA%\PCSetup\local-ai`: Hermes with **all its chats and settings**, its engine, downloaded models and skill copies
+- `%LOCALAPPDATA%\OpenZIM`: the Wikipedia tool and everything in its `archives` folder
+- If you chose another folder for Wikipedia: only the setup's own archive there, with its partial download and checksum files. Your other files in that folder stay.
+- The **Start Local AI** and **Stop Local AI** desktop shortcuts, if this setup created them
+
+This is permanent. Skill folders that this setup did not install are first copied to `Documents\Hermes skills backup`; skills that came with Hermes itself can be among them. A Hermes you installed yourself in `%USERPROFILE%\.hermes` is not touched.
+
+The script stops the old model for you. If another program from the old setup is still running, nothing is deleted and the program is named. Close it or restart Windows, then run the migration again.
+
+To see the list without deleting anything, run this in PowerShell 7 from a downloaded copy of this repository:
+
+```powershell
+.\windows\Remove-HermesStack.ps1 -InventoryOnly
+```
+
+## What stays
+
+Colibri, its image models, **Colibri Serve Image**, **Stop Colibri Model** and Open WebUI with its chats and settings stay. Do not run a Colibri model and Unsloth at the same time if they need the same graphics card.
+
+After Wikipedia is deleted, Open WebUI no longer starts the Wikipedia tool. It may still show an unused **Offline Wikipedia** tool connection; you can delete it in the Open WebUI settings. The **Finish Open WebUI Setup** shortcut needs Wikipedia and no longer works afterwards. Skills it already imported stay in Open WebUI.
+
+Chats from Hermes and Open WebUI are not copied to Unsloth. The files downloaded for the migration stay in `%LOCALAPPDATA%\PC-Setup\AI-Migration`.
+
+## What has been tested
+
+The automated tests use stand-in programs and temporary folders. They cover the order of the steps, declining, failed installs, and which files are deleted or kept. They do not uninstall real apps, download the model or use a graphics card, so check a chat in Unsloth on your PC afterwards.

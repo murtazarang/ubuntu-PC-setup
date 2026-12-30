@@ -1,0 +1,98 @@
+<head>
+    <title>Comet Trail</title>
+    <meta description="A bright comet travels from zone to zone with a long fading tail. Place one fan in each zone on the Layout page." />
+    <meta publisher="PC Setup" />
+    <meta property="speed" label="Speed" type="number" min="0" max="100" default="50" tooltip="0 holds the picture still">
+    <meta property="columns" label="Columns" type="number" min="2" max="8" default="3" tooltip="Zones from left to right">
+    <meta property="rows" label="Rows" type="number" min="1" max="6" default="2" tooltip="Zones from top to bottom">
+    <meta property="tailLength" label="Tail Length" type="number" min="10" max="100" default="100" tooltip="Percentage of the whole path">
+    <meta property="headColor" label="Comet" type="color" min="0" max="360" default="#ffe6d2">
+    <meta property="tailColor" label="Tail" type="color" min="0" max="360" default="#ff1e78">
+    <meta property="backgroundColor" label="Background" type="color" min="0" max="360" default="#14005a">
+</head>
+
+<body style="margin: 0; padding: 0; overflow: hidden;">
+    <canvas id="exCanvas" width="320" height="200" style="display: block;"></canvas>
+</body>
+
+<script>
+    // The soft shapes are drawn at a quarter of the size and enlarged smoothly.
+    const WIDTH = 80, HEIGHT = 50;
+    const ctx = document.getElementById("exCanvas").getContext("2d");
+    const small = document.createElement("canvas");
+    small.width = WIDTH;
+    small.height = HEIGHT;
+    const smallCtx = small.getContext("2d");
+    let phase = 0;
+    let last;
+
+    function rgb(hex) {
+        const value = parseInt(hex.slice(1), 16);
+        return [value >> 16 & 255, value >> 8 & 255, value & 255];
+    }
+
+    function blend(from, to, part) {
+        return from.map(function (value, i) { return value + (to[i] - value) * part; });
+    }
+
+    // Row by row, changing direction each time, then straight back to the start.
+    function buildPath() {
+        const path = [];
+        for (let row = 0; row < rows; row++) {
+            for (let i = 0; i < columns; i++) {
+                const col = row % 2 ? columns - 1 - i : i;
+                path.push({ x: (col + 0.5) * WIDTH / columns, y: (row + 0.5) * HEIGHT / rows, start: 0 });
+            }
+        }
+        path.push({ x: path[0].x, y: path[0].y, start: 0 });
+        for (let i = 1; i < path.length; i++) {
+            path[i].start = path[i - 1].start + Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y);
+        }
+        return path;
+    }
+
+    function pointAt(path, distance) {
+        let i = 1;
+        while (i < path.length - 1 && path[i].start < distance) { i++; }
+        const from = path[i - 1], to = path[i];
+        const part = (distance - from.start) / (to.start - from.start);
+        return { x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part };
+    }
+
+    function update(now) {
+        // Long pauses are skipped instead of causing a jump.
+        const seconds = last === undefined ? 0 : Math.min((now - last) / 1000, 0.25);
+        last = now;
+        const path = buildPath();
+        const total = path[path.length - 1].start;
+        phase = (phase + seconds * speed / 50 * 30 / total) % 1;
+
+        const head = rgb(headColor), tail = rgb(tailColor), background = rgb(backgroundColor);
+        // The glow has the shape of a zone, so it fills any grid.
+        const radiusX = 0.62 * WIDTH / columns, radiusY = 0.62 * HEIGHT / rows;
+        const reach = total * tailLength / 100;
+        const steps = Math.ceil(reach / (Math.min(radiusX, radiusY) * 0.3));
+        smallCtx.fillStyle = "rgb(" + background.join(",") + ")";
+        smallCtx.fillRect(0, 0, WIDTH, HEIGHT);
+        // From the end of the tail to the head, so the head stays on top.
+        for (let i = steps; i >= 0; i--) {
+            const age = i / steps;
+            const spot = pointAt(path, (phase * total - age * reach + total) % total);
+            const glow = blend(background, blend(head, tail, Math.min(1, age * 7)), Math.pow(1 - age, 1.1));
+            const color = glow.map(Math.round).join(",");
+            const fill = smallCtx.createRadialGradient(0, 0, 0, 0, 0, 1);
+            fill.addColorStop(0, "rgba(" + color + ",1)");
+            fill.addColorStop(0.45, "rgba(" + color + ",0.7)");
+            fill.addColorStop(1, "rgba(" + color + ",0)");
+            smallCtx.fillStyle = fill;
+            smallCtx.setTransform(radiusX, 0, 0, radiusY, spot.x, spot.y);
+            smallCtx.fillRect(-1, -1, 2, 2);
+        }
+        smallCtx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(small, 0.5, 0.5, WIDTH - 1, HEIGHT - 1, 0, 0, 320, 200);
+        window.requestAnimationFrame(update);
+    }
+
+    window.requestAnimationFrame(update);
+</script>

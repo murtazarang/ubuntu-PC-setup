@@ -1,0 +1,80 @@
+<head>
+    <title>Ocean Ripple</title>
+    <meta description="Calm, overlapping ripples in deep blue and teal with soft highlights." />
+    <meta publisher="PC Setup" />
+    <meta property="speed" label="Speed" type="number" min="0" max="100" default="50" tooltip="0 holds the picture still">
+    <meta property="deepColor" label="Deep Water" type="color" min="0" max="360" default="#0014a0">
+    <meta property="waterColor" label="Shallow Water" type="color" min="0" max="360" default="#00b4aa">
+    <meta property="highlightColor" label="Highlights" type="color" min="0" max="360" default="#aafff0">
+</head>
+
+<body style="margin: 0; padding: 0; overflow: hidden;">
+    <canvas id="exCanvas" width="320" height="200" style="display: block;"></canvas>
+</body>
+
+<script>
+    // The water is computed on a small grid and enlarged smoothly.
+    const COLS = 40, ROWS = 25, TURN = Math.PI * 2;
+    const ctx = document.getElementById("exCanvas").getContext("2d");
+    const grid = document.createElement("canvas");
+    grid.width = COLS;
+    grid.height = ROWS;
+    const gridCtx = grid.getContext("2d");
+    const image = gridCtx.createImageData(COLS, ROWS);
+
+    // Ripple centres in canvas pixels. Whole-number rates bring every ripple
+    // back to its start when the shared phase completes a turn.
+    const ripples = [
+        { x: 60, y: 45, length: 115, rate: 19, height: 0.50 },
+        { x: 275, y: 150, length: 150, rate: 16, height: 0.34 },
+        { x: 190, y: -70, length: 190, rate: 13, height: 0.16 }
+    ];
+    // Distances never change, so they are worked out once.
+    ripples.forEach(function (ripple) {
+        ripple.start = new Float32Array(COLS * ROWS);
+        for (let i = 0; i < COLS * ROWS; i++) {
+            const x = i % COLS / (COLS - 1) * 320, y = Math.floor(i / COLS) / (ROWS - 1) * 200;
+            ripple.start[i] = Math.hypot(x - ripple.x, y - ripple.y) / ripple.length * TURN;
+        }
+    });
+    let phase = 0;
+    let last;
+
+    function rgb(hex) {
+        const value = parseInt(hex.slice(1), 16);
+        return [value >> 16 & 255, value >> 8 & 255, value & 255];
+    }
+
+    function smooth(low, high, value) {
+        const part = Math.min(1, Math.max(0, (value - low) / (high - low)));
+        return part * part * (3 - 2 * part);
+    }
+
+    function update(now) {
+        // Long pauses are skipped instead of causing a jump.
+        const seconds = last === undefined ? 0 : Math.min((now - last) / 1000, 0.25);
+        last = now;
+        phase = (phase + seconds * speed / 50 * TURN / 120) % TURN;
+
+        const deep = rgb(deepColor), water = rgb(waterColor), highlight = rgb(highlightColor);
+        const data = image.data;
+        for (let i = 0; i < COLS * ROWS; i++) {
+            let level = 0;
+            for (const ripple of ripples) {
+                level += ripple.height * Math.sin(ripple.start[i] - phase * ripple.rate);
+            }
+            const body = smooth(-1, 0.6, level), shine = 0.8 * smooth(0.3, 1, level);
+            for (let c = 0; c < 3; c++) {
+                const color = deep[c] + (water[c] - deep[c]) * body;
+                data[i * 4 + c] = color + (highlight[c] - color) * shine;
+            }
+            data[i * 4 + 3] = 255;
+        }
+        gridCtx.putImageData(image, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(grid, 0.5, 0.5, COLS - 1, ROWS - 1, 0, 0, 320, 200);
+        window.requestAnimationFrame(update);
+    }
+
+    window.requestAnimationFrame(update);
+</script>

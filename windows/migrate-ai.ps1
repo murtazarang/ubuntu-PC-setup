@@ -1,7 +1,7 @@
 # Existing-PC AI-only entry point: irm <raw GitHub URL>/migrate-ai.ps1 | iex
 & {
 [CmdletBinding()]
-param([ValidateSet('NvidiaSingle','NvidiaDual','Intel')][string]$Hardware,[string]$ArchiveDirectory)
+param([ValidateSet('NvidiaSingle','NvidiaDual','Intel')][string]$Hardware)
 $ErrorActionPreference='Stop'
 if($env:OS -ne 'Windows_NT'){throw 'Native Windows is required.'}
 if(-not $Hardware){
@@ -42,7 +42,6 @@ try{
     $script=Join-Path $dir 'files\ubuntu-PC-setup-main\windows\Migrate-ExistingAI.ps1'
     if(-not(Test-Path -LiteralPath $script -PathType Leaf)){throw 'Downloaded package lacks the AI-only migration script.'}
     $arguments=@('-NoProfile','-ExecutionPolicy','Bypass','-File',$script,'-Hardware',$Hardware)
-    if($ArchiveDirectory){$arguments+=@('-ArchiveDirectory',$ArchiveDirectory)}
     & $candidate @arguments
     if($LASTEXITCODE -ne 0){throw "AI migration stopped (exit $LASTEXITCODE). Read the error; setup files remain at $dir."}
 }finally{Write-Host "AI migration recovery files remain at $dir"}

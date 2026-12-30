@@ -1,10 +1,10 @@
 # Real execution of preinstalled PowerShell binaries only; no installation/download.
 $ErrorActionPreference = 'Stop'
-$source = Get-Content -Raw (Join-Path $PSScriptRoot 'run.ps1')
+$source = Get-Content -Raw (Join-Path $PSScriptRoot 'Start-Setup.ps1')
 $tokens = $null
 $errors = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseInput($source, [ref]$tokens, [ref]$errors)
-if ($errors.Count) { throw 'Launcher does not parse.' }
+if ($errors.Count) { throw 'Start-Setup.ps1 does not parse.' }
 $definition = $ast.Find({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Test-PowerShell7Candidate' }, $true)
 if (-not $definition) { throw 'Test-PowerShell7Candidate definition missing.' }
 Invoke-Expression $definition.Extent.Text
