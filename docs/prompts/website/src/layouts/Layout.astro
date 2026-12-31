@@ -26,7 +26,7 @@ const favicon = (await icon(site.icon, "duotone")).replace("<svg ", `<svg style=
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>
-    <header class:list={["top", { overlay }]} transition:persist={false}>
+    <header class:list={["top", { overlay }]}>
       <div class="wrap">
         <a class="brand" href="/"><Icon name={site.icon} look="duotone" />{site.name}</a>
         <nav aria-label="Main">
