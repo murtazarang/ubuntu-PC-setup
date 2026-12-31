@@ -91,8 +91,9 @@ if ($LASTEXITCODE -ne 0 -or -not $served) { throw 'Qwen4 did not start; see the 
 # Unsloth does not start from a Windows system folder.
 Push-Location -LiteralPath $env:USERPROFILE
 try {
-    $longestAnswer = if ($Hardware -eq 'NvidiaSingle') { @('32768') } else { @() }
-    & $unslothPython (Join-Path $repo 'local_ai\unsloth_connection.py') $served @longestAnswer
+    $connection = @((Join-Path $repo 'local_ai\unsloth_connection.py'), $served)
+    if ($Hardware -eq 'NvidiaSingle') { $connection += '32768' }
+    & $unslothPython @connection
     if ($LASTEXITCODE -ne 0) { throw 'Could not add the connection to Unsloth; see the message above.' }
 } finally { Pop-Location }
 
