@@ -1,0 +1,75 @@
+---
+import { ClientRouter } from "astro:transitions";
+import { Font } from "astro:assets";
+import Icon from "../components/Icon.astro";
+import { icon, isPrice, site } from "../lib/site";
+import "../styles/site.css";
+const { title, description = site.description, overlay = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const links = [["Services", "/services"], ...(site.services.some((s) => isPrice(s.price)) ? [["Prices", "/prices"]] : []), ["About", "/about"], ...(site.tips.length ? [["Tips", "/tips"]] : []), ["Contact", "/contact"]];
+const colors = { workshop: "#1F5B3A", poster: "#1B1400", editorial: "#B0122B", night: "#FFB547" }[site.style] ?? "#1F5B3A";
+const favicon = (await icon(site.icon, "duotone")).replace("<svg ", `<svg style="color:${colors}" `);
+---
+<!doctype html>
+<html lang="en" data-style={site.style}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | ${site.name}` : site.name}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title ?? site.name} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={`data:image/svg+xml,${encodeURIComponent(favicon)}`} />
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-text" preload />
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class:list={["top", { overlay }]} transition:persist={false}>
+      <div class="wrap">
+        <a class="brand" href="/"><Icon name={site.icon} look="duotone" />{site.name}</a>
+        <nav aria-label="Main">
+          {links.map(([text, href]) => <a href={href} aria-current={path === href ? "page" : path.startsWith(`${href}/`) ? "true" : undefined}>{text}</a>)}
+        </nav>
+        <a class="button small" href="/contact">{site.action}</a>
+        <details class="menu">
+          <summary aria-label="Menu"><Icon name="list" /></summary>
+          <nav aria-label="Main, small screen">{[["Home", "/"], ...links].map(([text, href]) => <a href={href} aria-current={path === href ? "page" : undefined}>{text}</a>)}</nav>
+        </details>
+      </div>
+    </header>
+    <main id="content"><slot /></main>
+    <footer>
+      <div class="wrap">
+        <div class="columns">
+          <p class="about">{site.description}</p>
+          <nav aria-label="Footer">{links.map(([text, href]) => <a href={href}>{text}</a>)}</nav>
+          <address>
+            {site.address && <span>{site.address}</span>}
+            {site.phone && <a href={`tel:${site.phone.replace(/[^+\d]/g, "")}`}>{site.phone}</a>}
+            {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
+            <a href="/credits">Photo credits</a>
+          </address>
+        </div>
+        <p class="wordmark" aria-hidden="true">{site.name}</p>
+      </div>
+    </footer>
+    <script>
+      const setHeader = () => document.querySelector(".top")?.classList.toggle("scrolled", scrollY > 40);
+      addEventListener("scroll", setHeader, { passive: true });
+      document.addEventListener("astro:page-load", setHeader);
+      // Makes the wordmark as wide as the page, for a name of any length.
+      const fit = () => {
+        const mark = document.querySelector<HTMLElement>(".wordmark");
+        if (!mark) return;
+        mark.style.fontSize = "100px";
+        const range = document.createRange();
+        range.selectNodeContents(mark);
+        mark.style.fontSize = `${Math.min(260, (100 * mark.clientWidth) / range.getBoundingClientRect().width)}px`;
+      };
+      document.addEventListener("astro:page-load", () => document.fonts.ready.then(fit));
+      addEventListener("resize", fit);
+    </script>
+  </body>
+</html>

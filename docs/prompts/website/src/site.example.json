@@ -1,0 +1,50 @@
+{
+  "style": "night",
+  "name": "North Pier Bakery",
+  "icon": "bread",
+  "description": "An invented example bakery. Your own text replaces this page.",
+  "headline": "Bread worth getting up for",
+  "intro": "We bake with four ingredients and a lot of time. The first loaves come out of the oven at six.",
+  "action": "Order your bread",
+  "photo": "bread",
+  "address": "3 Pier Road",
+  "email": "",
+  "phone": "",
+  "formKey": "",
+  "url": "",
+  "closing": "Tell us today what you want on the table tomorrow",
+  "facts": [
+    { "value": "6 am", "label": "First bread of the day" },
+    { "value": "4", "label": "Ingredients in every loaf" },
+    { "value": "3 Pier Road", "label": "Where we bake" }
+  ],
+  "services": [
+    { "title": "Sourdough loaf", "price": "$7", "icon": "bread", "photo": "bread loaf", "summary": "A dark crust, a soft centre and a clear, mild sour taste.", "text": ["The dough rests for a full day before it goes into the oven. This gives the bread its taste and keeps it fresh for days.", "Order before noon and take it home the next morning."], "includes": ["One loaf of 1 kg", "Sliced if you like", "A paper bag"] },
+    { "title": "Morning rolls", "price": "$1", "icon": "coffee", "photo": "croissant", "summary": "Crisp outside, light inside, and warm if you come early.", "text": ["We bake rolls three times each morning, so they are never old.", "Mix the kinds as you like."], "includes": ["Plain, poppy seed or sesame", "Baked the same morning"] },
+    { "title": "Cakes to order", "price": "from $30", "icon": "cake", "photo": "cake", "summary": "For birthdays, weddings and Sundays that need one.", "text": ["Tell us the number of guests and what they like. We suggest two cakes and you choose.", "Please order three days before."], "includes": ["Advice before you order", "Your text on the cake", "A box that survives the bus"] }
+  ],
+  "steps": [
+    { "title": "Choose", "text": "Look at the prices and pick your bread." },
+    { "title": "Order", "text": "Send us a short message before noon." },
+    { "title": "Collect", "text": "Your bag waits for you the next morning." }
+  ],
+  "story": { "title": "One oven, one street, good bread", "photo": "dough", "text": ["We bake in the back and sell in the front. You can watch through the window while the dough is shaped.", "What we do not sell, we give to the shelter in the evening. Nothing goes in the bin."] },
+  "values": [
+    { "title": "Time", "icon": "clock", "text": "Good dough needs a day. We give it a day." },
+    { "title": "Few ingredients", "icon": "grains", "text": "Flour, water, salt and yeast. You can read our list in one breath." },
+    { "title": "No waste", "icon": "hand-heart", "text": "Bread that is left in the evening feeds somebody." }
+  ],
+  "gallery": ["baguette", "pretzel", "wheat", "loaf"],
+  "tips": [
+    { "title": "How to keep bread fresh", "photo": "sliced bread", "summary": "The fridge is the wrong place. A few simple habits work better.", "sections": [{ "heading": "Keep it dry, not cold", "text": "Bread gets old faster in the fridge. Keep it in a paper bag or a bread box at room temperature." }, { "heading": "Freeze what you do not need", "text": "Slice the loaf first. Then you can take out one slice at a time and toast it." }] },
+    { "title": "What to do with old bread", "photo": "french toast", "summary": "Three quick ideas for the last slices.", "sections": [{ "heading": "Make it crisp", "text": "Cut it into cubes and roast them in a pan with a little oil. They are good in soup." }, { "heading": "Make it sweet", "text": "Soak slices in milk and egg, then fry them until they are golden." }] },
+    { "title": "Which bread goes with what", "photo": "cheese", "summary": "Strong bread for strong cheese, light bread for jam.", "sections": [{ "heading": "For cheese and ham", "text": "Choose a dark loaf with a firm crust. It has enough taste of its own." }, { "heading": "For jam and honey", "text": "Choose a light roll. The sweet taste stays in front." }] }
+  ],
+  "questions": [
+    { "question": "How early must I order?", "answer": "Before noon for the next morning. Cakes need three days." },
+    { "question": "Do you slice the bread?", "answer": "Yes. Tell us when you order or when you collect it." },
+    { "question": "Can I come without an order?", "answer": "Yes. In the morning there is always bread in the shop." },
+    { "question": "What happens with bread you do not sell?", "answer": "We give it to the shelter in the evening." }
+  ],
+  "hours": [{ "days": "Tuesday to Saturday", "time": "6 am to 2 pm" }, { "days": "Sunday and Monday", "time": "closed" }]
+}

@@ -50,6 +50,7 @@ function Get-Expected([string]$Hardware) {
         if ($Hardware -eq 'Intel') { 'Install-ZeusCast' }
         'Configure-Memory', 'Configure-Desktop', 'Configure-Firefox', 'Configure-Chrome', 'Install-SignalRgbEffects', "Set-SignalRgbLayout $Hardware"
         if ($Hardware -eq 'NvidiaSingle') { 'Install-MiniDisplay' }
+        'Install-Examples'
         "Install-UnslothAI $Hardware"
         "Install-FastQwen $Hardware"
     )
@@ -63,7 +64,7 @@ try {
     $env:PCSETUP_TEST = $root
     Copy-Item -LiteralPath (Join-Path $windows 'Setup.ps1') -Destination $setup
     $scripts = @([regex]::Matches((Get-Content -LiteralPath $setup -Raw), "Script = '([\w-]+\.ps1)'") | ForEach-Object { $_.Groups[1].Value })
-    Assert-Steps ($scripts.Count -eq 14) "Setup.ps1 must list 14 steps, found $($scripts.Count)."
+    Assert-Steps ($scripts.Count -eq 15) "Setup.ps1 must list 15 steps, found $($scripts.Count)."
     foreach ($script in $scripts) { Set-Content -LiteralPath (Join-Path (Split-Path $setup) $script) -Value $standIn }
 
     # Each PC gets its own steps, in order; a finished setup that is started again checks all of them.
@@ -104,7 +105,7 @@ try {
     Set-Mode 'Install-Apps' 'ok'
     $run = Invoke-Setup 'NvidiaSingle'
     Assert-Calls $run @(Get-Expected 'NvidiaSingle' | Where-Object { $_ -ne 'Install-Updates' }) 'Continuing after a restart'
-    Assert-Steps ($run.Code -eq 0 -and $run.Screen -like '*Step 1 of 12: Windows updates*already done*') 'Continuing must finish setup.'
+    Assert-Steps ($run.Code -eq 0 -and $run.Screen -like '*Step 1 of 13: Windows updates*already done*') 'Continuing must finish setup.'
 
     # Windows may ask for a restart forever; setup must not.
     foreach ($case in @(@{ Step = 'Install-Updates'; Limit = 5 }, @{ Step = 'Install-Drivers'; Limit = 2 })) {

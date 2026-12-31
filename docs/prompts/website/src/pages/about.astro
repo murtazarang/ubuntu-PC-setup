@@ -1,0 +1,21 @@
+---
+import Closing from "../components/Closing.astro";
+import Icon from "../components/Icon.astro";
+import PageHead from "../components/PageHead.astro";
+import Photo from "../components/Photo.astro";
+import Layout from "../layouts/Layout.astro";
+import { paragraphs, site } from "../lib/site";
+---
+<Layout title="About">
+  <PageHead title={site.story.title} />
+  <div class="wrap wide-photo"><Photo words={site.story.photo} eager /></div>
+  <div class="wrap block split">
+    <div class="prose large">{paragraphs(site.story.text).map((text) => <p>{text}</p>)}</div>
+    {site.gallery[0] && <Photo words={site.gallery[0]} sizes="(min-width: 60rem) 35vw, 100vw" />}
+  </div>
+  <section class="band"><div class="wrap">
+    <h2>What matters to us</h2>
+    <ul class="values">{site.values.map((value) => <li class="reveal"><Icon name={value.icon} look="duotone" /><h3>{value.title}</h3><p>{paragraphs(value.text)[0]}</p></li>)}</ul>
+  </div></section>
+  <Closing />
+</Layout>

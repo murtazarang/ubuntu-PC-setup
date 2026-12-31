@@ -31,8 +31,8 @@ class WindowsDocumentationTests(unittest.TestCase):
             'Install-Updates.ps1', 'Install-Drivers.ps1', 'Install-Apps.ps1',
             'Initialize-DataDrive.ps1', 'Install-ZeusCast.ps1', 'Configure-Memory.ps1', 'Configure-Desktop.ps1',
             'Configure-Firefox.ps1', 'Configure-Chrome.ps1', 'Install-SignalRgbEffects.ps1',
-            'Set-SignalRgbLayout.ps1', 'Install-MiniDisplay.ps1', 'Install-UnslothAI.ps1',
-            'Install-FastQwen.ps1',
+            'Set-SignalRgbLayout.ps1', 'Install-MiniDisplay.ps1', 'Install-Examples.ps1',
+            'Install-UnslothAI.ps1', 'Install-FastQwen.ps1',
         ])
         for script in scripts:
             self.assertTrue((ROOT / 'windows' / script).is_file(), script)

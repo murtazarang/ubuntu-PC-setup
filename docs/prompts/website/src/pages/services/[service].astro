@@ -1,0 +1,30 @@
+---
+import Icon from "../../components/Icon.astro";
+import Photo from "../../components/Photo.astro";
+import ServiceCards from "../../components/ServiceCards.astro";
+import Closing from "../../components/Closing.astro";
+import Layout from "../../layouts/Layout.astro";
+import { isPrice, paragraphs, site } from "../../lib/site";
+export const getStaticPaths = () => site.services.map((service) => ({ params: { service: service.slug }, props: { service } }));
+const { service } = Astro.props;
+---
+<Layout title={service.title} description={service.summary}>
+  <article>
+    <header class="feature wrap">
+      <div>
+        <a class="back" href="/services"><Icon name="arrow-left" />All services</a>
+        <h1>{service.title}</h1>
+        <p class="lead">{service.summary}</p>
+        {service.price && <p class:list={["big-price", { words: !isPrice(service.price) }]}>{service.price}</p>}
+        <a class="button" href="/contact">{site.action}<Icon name="arrow-right" /></a>
+      </div>
+      <Photo words={service.photo} icon={service.icon} name={`photo-${service.slug}`} sizes="(min-width: 60rem) 55vw, 100vw" eager />
+    </header>
+    <div class="wrap block split">
+      <div class="prose">{paragraphs(service.text).map((text) => <p>{text}</p>)}</div>
+      {service.includes?.length > 0 && <aside class="panel"><h2>What you get</h2><ul class="checks">{service.includes.map((item) => <li><Icon name="check" />{item}</li>)}</ul></aside>}
+    </div>
+  </article>
+  <section class="wrap block"><h2>Other services</h2><ServiceCards services={site.services.filter((other) => other !== service).slice(0, 3)} /></section>
+  <Closing />
+</Layout>

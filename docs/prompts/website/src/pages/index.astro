@@ -1,0 +1,54 @@
+---
+import Closing from "../components/Closing.astro";
+import Icon from "../components/Icon.astro";
+import Photo from "../components/Photo.astro";
+import ServiceCards from "../components/ServiceCards.astro";
+import TipCards from "../components/TipCards.astro";
+import Layout from "../layouts/Layout.astro";
+import { paragraphs, site } from "../lib/site";
+---
+<Layout overlay>
+  <section class="hero">
+    <Photo words={site.photo} eager />
+    <div class="wrap">
+      <h1>{site.headline}</h1>
+      <div class="hero-side">
+        <p>{site.intro}</p>
+        <a class="button" href="/contact">{site.action}<Icon name="arrow-right" /></a>
+      </div>
+    </div>
+  </section>
+  {site.facts.length > 0 && <dl class="facts wrap">{site.facts.map((fact) => <div><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}
+
+  <section class="wrap block">
+    <div class="block-head reveal"><h2>What we do</h2><a class="more" href="/services">All services<Icon name="arrow-right" /></a></div>
+    <ServiceCards services={site.services.slice(0, 5)} mosaic />
+  </section>
+
+  <section class="story">
+    <Photo words={site.story.photo} sizes="(min-width: 60rem) 50vw, 100vw" />
+    <div class="story-text reveal">
+      <h2>{site.story.title}</h2>
+      <p>{paragraphs(site.story.text)[0]}</p>
+      <a class="button light" href="/about">More about us<Icon name="arrow-right" /></a>
+    </div>
+  </section>
+
+  <section class="wrap block">
+    <h2 class="reveal">How it works</h2>
+    <ol class="steps">{site.steps.map((step) => <li class="reveal"><h3>{step.title}</h3><p>{paragraphs(step.text)[0]}</p></li>)}</ol>
+  </section>
+
+  {site.gallery.length > 0 && <section class="gallery" aria-label="Photos" tabindex="0">{site.gallery.map((words) => <Photo words={words} sizes="(min-width: 60rem) 45vw, 85vw" />)}</section>}
+
+  {site.tips.length > 0 && <section class="wrap block">
+    <div class="block-head reveal"><h2>Good to know</h2><a class="more" href="/tips">All tips<Icon name="arrow-right" /></a></div>
+    <TipCards tips={site.tips.slice(0, 3)} />
+  </section>}
+
+  {site.questions.length > 0 && <section class="wrap block questions">
+    <h2 class="reveal">Questions and answers</h2>
+    <div>{site.questions.map(({ question, answer }) => <details><summary>{question}<Icon name="plus" /></summary><p>{answer}</p></details>)}</div>
+  </section>}
+  <Closing />
+</Layout>

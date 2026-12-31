@@ -1,0 +1,12 @@
+---
+import Closing from "../../components/Closing.astro";
+import PageHead from "../../components/PageHead.astro";
+import ServiceCards from "../../components/ServiceCards.astro";
+import Layout from "../../layouts/Layout.astro";
+import { site } from "../../lib/site";
+---
+<Layout title="Services">
+  <PageHead title="Services" text={site.intro} />
+  <div class="wrap block tight"><ServiceCards services={site.services} /></div>
+  <Closing />
+</Layout>

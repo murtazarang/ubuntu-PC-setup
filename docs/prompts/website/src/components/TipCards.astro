@@ -1,0 +1,12 @@
+---
+import Photo from "./Photo.astro";
+const { tips } = Astro.props;
+---
+<ul class="tips">
+  {tips.map((tip) => (
+    <li class="reveal"><a href={`/tips/${tip.slug}`}>
+      <Photo words={tip.photo} name={`tip-${tip.slug}`} sizes="(min-width: 60rem) 33vw, 100vw" />
+      <h3>{tip.title}</h3><p>{tip.summary}</p>
+    </a></li>
+  ))}
+</ul>

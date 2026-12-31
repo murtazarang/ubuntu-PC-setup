@@ -17,7 +17,7 @@ Not sure which one? Try one. On the wrong PC it changes nothing and tells you wh
 3. If Windows shows a blue window **Windows protected your PC**, select **More info**, then **Run anyway**. It appears because the file has no paid signature.
 4. Windows asks whether the app may make changes. Select **Yes**.
 
-A window opens and shows each step, for example `Step 4 of 12: Apps`. Leave it open. This takes several hours, mostly for the local AI: a download of 36 to 53 GB. You can leave the PC alone; it does not go to sleep during setup.
+A window opens and shows each step, for example `Step 4 of 13: Apps`. Leave it open. This takes several hours, mostly for the local AI: a download of 36 to 53 GB. You can leave the PC alone; it does not go to sleep during setup.
 
 **The PC may restart a few times.** It warns you a minute before. Sign in again afterwards; setup continues by itself.
 
@@ -39,6 +39,7 @@ It installs Firefox, Chrome, Spotify, VS Code, PowerToys, Everything, 7-Zip, Git
 
 - **Shortcuts:** Win+F2 searches files and apps, Win+V shows what you copied before. The PowerToys tray menu can keep the PC awake.
 - **Local AI:** it runs on the PC and needs no account. To use one of its writing, science and education skills, mention it in your message, for example `@scientific-writing`. See [Local AI on Windows](../docs/unsloth-local-ai.md).
+- **Example texts:** `Documents\AI\prompts` holds a text for an essay and one for a website. The website text uses the folder `Websites\my-website` and Node.js, which setup also installs. See [Prompts](../docs/prompts/README.md).
 - **Memory:** Windows memory (RAM) compression is turned on if it is off.
 
 ### Hard drive H: (two RTX 3060 cards only)

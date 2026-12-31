@@ -1,0 +1,48 @@
+---
+import Icon from "../components/Icon.astro";
+import PageHead from "../components/PageHead.astro";
+import Layout from "../layouts/Layout.astro";
+import { site } from "../lib/site";
+const chosen = site.services.map((service) => service.title);
+---
+<Layout title="Contact">
+  <PageHead title={site.action} text="Tell us what you need. We answer as soon as we can." />
+  <div class="wrap block tight split contact">
+    <form id="contact" action="https://api.web3forms.com/submit" method="post" data-connected={site.formKey ? "yes" : "no"}>
+      <input type="hidden" name="access_key" value={site.formKey ?? ""} />
+      <input type="checkbox" name="botcheck" class="trap" tabindex="-1" aria-hidden="true" />
+      <label>Name<input name="name" autocomplete="name" required /></label>
+      <label>Email<input type="email" name="email" autocomplete="email" required /></label>
+      <label>What is it about?<select name="service">{chosen.map((title) => <option>{title}</option>)}<option>Something else</option></select></label>
+      <label>Message<textarea name="message" rows="6" required></textarea></label>
+      <button class="button" type="submit">Send<Icon name="paper-plane-tilt" /></button>
+      <p id="contact-status" role="status"></p>
+    </form>
+    <aside class="panel">
+      {site.address && <><h2>Where to find us</h2><p>{site.address}</p><a class="more" href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(site.address)}`} target="_blank" rel="noopener">Open the map<Icon name="arrow-up-right" /></a></>}
+      {site.hours.length > 0 && <><h2>Opening hours</h2><dl class="hours">{site.hours.map((row) => <div><dt>{row.days}</dt><dd>{row.time}</dd></div>)}</dl></>}
+      {(site.phone || site.email) && <><h2>Or directly</h2><p>{site.phone && <a href={`tel:${site.phone.replace(/[^+\d]/g, "")}`}>{site.phone}</a>} {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}</p></>}
+    </aside>
+  </div>
+</Layout>
+<script>
+  document.addEventListener("submit", async (event) => {
+    const form = event.target as HTMLFormElement;
+    const status = document.querySelector("#contact-status");
+    if (form.id !== "contact" || !status) return;
+    event.preventDefault();
+    if (form.dataset.connected !== "yes") {
+      status.textContent = "This form is not connected yet. Nothing was sent.";
+      return;
+    }
+    status.textContent = "Sending ...";
+    try {
+      const response = await fetch(form.action, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(form) });
+      if (!response.ok) throw new Error(String(response.status));
+      form.reset();
+      status.textContent = "Thank you. Your message was sent.";
+    } catch {
+      status.textContent = "Your message was not sent. Please try again later.";
+    }
+  });
+</script>

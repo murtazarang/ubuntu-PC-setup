@@ -29,6 +29,7 @@ $steps = @(
     @{ Script = 'Install-SignalRgbEffects.ps1'; Name = 'Light effects' }
     @{ Script = 'Set-SignalRgbLayout.ps1'; Name = 'Fan lights'; Arguments = "-Hardware $Hardware" }
     @{ Script = 'Install-MiniDisplay.ps1'; Name = 'Mini display'; PC = 'NvidiaSingle' }
+    @{ Script = 'Install-Examples.ps1'; Name = 'Example texts and website folder' }
     @{ Script = 'Install-UnslothAI.ps1'; Name = 'Local AI (can take hours)'; Arguments = "-Hardware $Hardware"
        Later = 'Open "Local AI (Qwen4)" on the desktop. If it is still installing, let it finish. Stay online.' }
     @{ Script = 'Install-FastQwen.ps1'; Name = 'Faster local AI (can take an hour)'; Arguments = "-Hardware $Hardware"

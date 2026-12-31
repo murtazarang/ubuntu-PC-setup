@@ -1,0 +1,12 @@
+---
+import Closing from "../../components/Closing.astro";
+import PageHead from "../../components/PageHead.astro";
+import TipCards from "../../components/TipCards.astro";
+import Layout from "../../layouts/Layout.astro";
+import { site } from "../../lib/site";
+---
+<Layout title="Tips">
+  <PageHead title="Good to know" text="Short articles that help you between two visits." />
+  <div class="wrap block tight"><TipCards tips={site.tips} /></div>
+  <Closing />
+</Layout>

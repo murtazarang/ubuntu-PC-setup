@@ -1,0 +1,19 @@
+---
+import { isPrice } from "../lib/site";
+import Photo from "./Photo.astro";
+const { services, mosaic = false } = Astro.props;
+---
+<ul class:list={["cards", { mosaic }]} data-count={services.length}>
+  {services.map((service) => (
+    <li class="reveal">
+      <a href={`/services/${service.slug}`}>
+        <Photo words={service.photo} icon={service.icon} name={`photo-${service.slug}`} sizes="(min-width: 60rem) 50vw, 100vw" />
+        <div class="caption">
+          <h3>{service.title}</h3>
+          <p>{service.summary}</p>
+          {isPrice(service.price) && <span class="price">{service.price}</span>}
+        </div>
+      </a>
+    </li>
+  ))}
+</ul>

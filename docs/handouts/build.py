@@ -91,7 +91,7 @@ def page(name, pc):
 
 <h2>How to install the PC again</h2>
 <p class="warning"><b>Warning:</b> These steps erase your files and programs on the PC. Copy your files to a USB stick first.</p>
-<p>Before you start, open <b>Documents</b>. Copy the folders <b>First Time Setup</b> and <b>AI</b> to the USB stick. The setup file <b>{name}-Setup</b> is in the folder <b>First Time Setup</b>.</p>
+<p>Before you start, open <b>Documents</b>. Copy the folder <b>First Time Setup</b> to the USB stick. The setup file <b>{name}-Setup</b> is in the folder <b>First Time Setup</b>.</p>
 <ol>
 <li>Open <b>Settings</b>. Click <b>System</b>, then <b>Recovery</b>, then <b>Reset PC</b>.</li>
 <li>Click <b>Remove everything</b>. Follow the steps on the screen.</li>
@@ -101,7 +101,7 @@ def page(name, pc):
 <li>When Windows asks for permission, click <b>Yes</b>.</li>
 <li>Let the PC operate. The setup can continue through the night.</li>
 <li>When the PC restarts, sign in again. The setup continues.</li>
-<li>When the setup is complete, follow the last steps on the screen. Copy the folder <b>AI</b> back to <b>Documents</b>.</li>
+<li>When the setup is complete, follow the last steps on the screen.</li>
 </ol>
 </body></html>
 """

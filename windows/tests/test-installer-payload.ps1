@@ -54,7 +54,9 @@ foreach ($hardware in 'NvidiaSingle', 'Intel', 'NvidiaDual') {
             }
         }
     }
-    foreach ($data in 'windows\signalrgb\layouts.json', 'windows\signalrgb\effects\dual-wave.html') {
+    foreach ($data in 'windows\signalrgb\layouts.json', 'windows\signalrgb\effects\dual-wave.html', 'docs\prompts\essay.txt',
+        'docs\prompts\website.txt', 'docs\prompts\website\start-preview.bat', 'docs\prompts\website\package-lock.json',
+        'docs\prompts\website\src\site.example.json', 'docs\prompts\website\src\pages\services\index.astro') {
         Assert-Payload ($data -in $payload) "$data is missing for $hardware."
     }
     foreach ($data in 'dist\AX206Panel-Setup.exe', 'usb-driver\usb-display.inf', 'usb-driver\USB-Display.cat', 'usb-driver\amd64\libusb0.sys') {

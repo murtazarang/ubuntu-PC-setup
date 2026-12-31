@@ -1,0 +1,12 @@
+---
+import { Image } from "astro:assets";
+import { photo, site } from "../lib/site";
+import Icon from "./Icon.astro";
+const { words, icon = site.icon, sizes = "100vw", eager = false, name } = Astro.props;
+const image = photo(words);
+---
+<div class="photo" transition:name={name}>
+  {image
+    ? <Image src={image} alt="" widths={[480, 800, 1200, 1600, 1920].filter((width) => width <= image.width)} {sizes} loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : "auto"} />
+    : <Icon name={icon} look="duotone" />}
+</div>

@@ -1,0 +1,11 @@
+---
+import { site } from "../lib/site";
+import Icon from "./Icon.astro";
+---
+<section class="closing">
+  <Icon name={site.icon} look="duotone" />
+  <div class="wrap reveal">
+    <h2>{site.closing}</h2>
+    <a class="button light" href="/contact">{site.action}<Icon name="arrow-right" /></a>
+  </div>
+</section>

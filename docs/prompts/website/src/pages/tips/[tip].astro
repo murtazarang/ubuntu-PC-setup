@@ -1,0 +1,21 @@
+---
+import Icon from "../../components/Icon.astro";
+import Photo from "../../components/Photo.astro";
+import TipCards from "../../components/TipCards.astro";
+import Closing from "../../components/Closing.astro";
+import Layout from "../../layouts/Layout.astro";
+import { paragraphs, site } from "../../lib/site";
+export const getStaticPaths = () => site.tips.map((tip) => ({ params: { tip: tip.slug }, props: { tip } }));
+const { tip } = Astro.props;
+---
+<Layout title={tip.title} description={tip.summary}>
+  <article class="article wrap">
+    <a class="back" href="/tips"><Icon name="arrow-left" />All tips</a>
+    <h1>{tip.title}</h1>
+    <p class="lead">{tip.summary}</p>
+    <div class="wide-photo"><Photo words={tip.photo} name={`tip-${tip.slug}`} eager /></div>
+    <div class="prose large">{tip.sections.map((section) => <><h2>{section.heading}</h2>{paragraphs(section.text).map((text) => <p>{text}</p>)}</>)}</div>
+  </article>
+  <section class="wrap block"><h2>Read next</h2><TipCards tips={site.tips.filter((other) => other !== tip).slice(0, 3)} /></section>
+  <Closing />
+</Layout>

@@ -1,0 +1,5 @@
+---
+import { icon } from "../lib/site";
+const { name, look = "regular" } = Astro.props;
+---
+<span class="icon" set:html={await icon(name, look)} />

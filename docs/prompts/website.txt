@@ -1,0 +1,51 @@
+MY DETAILS (replace the text in [brackets])
+Name of the business, project or event: [name]
+What it is, in one or two sentences: [description]
+Who the website is for: [visitors]
+The one thing a visitor should do: [for example: ask for a date, order, sign up]
+True facts to show (services, prices, opening hours, place): [facts]
+Style (workshop, poster, editorial or night): [style]
+Contact email to show: [email or none]
+Phone number to show: [number or none]
+Web3Forms access key for the form: [key or none]
+
+STYLES
+workshop: soft green, warm and calm, for crafts and local shops
+poster: yellow and black, loud, for events and young brands
+editorial: white, red and blue, elegant, for advice, health and culture
+night: dark blue and amber, modern, for technology, music and food
+
+YOUR TASK
+Create a complete website with several pages in English: start page, services with one page for each service, prices, about, tips with articles, and contact. This folder holds a finished design. It reads all content from one file, src/site.json. You write that file. The design makes the pages, the menu and the layout from it, and it finds a free photo for each search word.
+If the name or the description is still in [brackets], ask me for it in one short message and stop. For any other line in brackets, choose a sensible default and tell me.
+
+STEPS
+1. Read the example once with the python tool: print(open("src/site.example.json", encoding="utf-8").read())
+2. Create src/site.json with edit_file and an empty old_string. Use exactly the same names and the same structure as the example, but write everything new for my business. Do not copy sentences from the example.
+3. Run this with the python tool and correct what it reports, until it prints OK: import runpy; runpy.run_path("check_site.py")
+
+CONTENT
+- headline: 3 to 7 words that only fit this business. intro: two short sentences. closing: one inviting sentence. action: the text on the buttons, 2 to 5 words.
+- facts: 3 or 4 short true facts. value has at most 14 characters, for example "$45" or "Next day".
+- services: 4 to 6. Each has a title of 1 to 4 words, a price, a summary of one sentence, text with 2 or 3 paragraphs of 2 to 4 sentences, and 3 to 5 entries in includes. If I gave no price, write "Ask us" as the price.
+- steps: 3, in the order in which they happen.
+- story: a title and 3 paragraphs about how this business works and what it cares about.
+- values: 3. questions: 5, with answers that my facts support.
+- tips: 3 useful articles for my visitors. Each has 3 or 4 sections with a heading and 2 to 4 sentences of correct, practical advice.
+- hours: only what I gave you, otherwise an empty list. For an email, phone number, address or key that I did not give, use "".
+
+PHOTOS AND ICONS
+- photo and gallery hold search words, not addresses: one or two simple English words for a thing you can see, for example "bicycle wheel" or "tools". No brand names, no people, no shops. Use different words each time. gallery has 5.
+- icon is the name of a Phosphor icon, for example bicycle, wrench, clock, heart, leaf, lightning, shield-check, map-pin, star, hand-heart.
+
+RULES FOR THE TEXT
+- Write simply and warmly, like a person who works there. Short sentences. No empty words such as "seamless", "elevate", "passion" or "solutions".
+- Use only my facts. Do not invent customers, reviews, awards, years, numbers, names, prices or guarantees.
+- Do not start a server, do not run npm, and do not change other files.
+
+YOUR FINAL ANSWER
+1. The pages of the website, as a list.
+2. "Double-click start-preview.bat to open the website." You have not seen it running, so do not say that it works.
+3. If there is no key: "The form is not connected yet. Get a free key at web3forms.com and send it to me."
+4. What you had to choose yourself, and which facts I should add.
+When I ask for a change later, change only that part of src/site.json with edit_file and run the check again.

@@ -1,0 +1,14 @@
+---
+import Closing from "../components/Closing.astro";
+import Icon from "../components/Icon.astro";
+import PageHead from "../components/PageHead.astro";
+import Layout from "../layouts/Layout.astro";
+import { site } from "../lib/site";
+---
+<Layout title="Prices">
+  <PageHead title="Prices" text="All prices in one list. Choose a line to read what you get." />
+  <ul class="price-list wrap">
+    {site.services.map((service) => <li><a href={`/services/${service.slug}`}><Icon name={service.icon} look="duotone" /><span><strong>{service.title}</strong><small>{service.summary}</small></span><b>{service.price}</b></a></li>)}
+  </ul>
+  <Closing />
+</Layout>

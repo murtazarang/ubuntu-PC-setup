@@ -1,0 +1,9 @@
+---
+import PageHead from "../components/PageHead.astro";
+import Layout from "../layouts/Layout.astro";
+import { credits } from "../lib/site";
+---
+<Layout title="Photo credits">
+  <PageHead title="Photo credits" text="These photographers share their work on Wikimedia Commons. The photos are shown cropped." />
+  <ul class="credits wrap block tight">{Object.values(credits).map((photo) => <li><a href={photo.page}>{photo.title}</a> by {photo.author}, {photo.licenseUrl ? <a href={photo.licenseUrl}>{photo.license}</a> : photo.license}</li>)}</ul>
+</Layout>

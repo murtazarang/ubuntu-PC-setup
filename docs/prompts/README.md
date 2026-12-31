@@ -1,24 +1,23 @@
 # Prompts for Local AI (Qwen4)
 
-Copy the whole text of a file into a new chat in Unsloth. Replace the text in [brackets] at the top. Turn **Tools** on and leave the other settings as they are.
+Setup puts these files in `Documents\AI\prompts`. Copy the whole text of a file into a new chat in Unsloth. Replace the text in [brackets] at the top. Turn **Tools** on and leave the other settings as they are.
 
 | File | Result | Needs |
 | --- | --- | --- |
 | [essay.txt](essay.txt) | A high school essay with facts from Wikipedia, a list of sources and a natural style | The `@humanizer` skill, which setup installs |
-| [landing-page.txt](landing-page.txt) | A one-page website with details, questions and a form | For the Astro version: Node.js and the template, see below |
+| [website.txt](website.txt) | A website with separate pages: start, services, one page for each service, prices, about, tips and contact | Node.js and the folder `Websites\my-website`, which setup installs |
 
 The essay prompt does not make an AI text undetectable and does not check facts for the student. It lists what to check. Follow the rules of the school.
 
-## Website: prepare a PC once
+## Website
 
-1. Install Node.js: `winget install --exact --id OpenJS.NodeJS.LTS`.
-2. Unpack [this version of the template](https://github.com/mhyfritz/astro-landing-page/archive/bef6ad5fedc3f3b6aef7e06d4d5ba5bd7538c9a3.zip) (mhyfritz/astro-landing-page, MIT) so that `%USERPROFILE%\Websites\my-website\package.json` exists.
-3. Copy the two files from [website](website) into that folder. Double-click `start-preview.bat` once while online.
+1. In Unsloth, select **Choose project**, then **Open folder**, and open `Websites\my-website` in your user folder.
+2. Paste the prompt. When the AI asks for permission, select **Always allow**.
+3. Double-click `start-preview.bat` in the folder. It loads the photos, which takes one to three minutes the first time, and opens the website in the browser.
 
-Then choose the `my-website` folder as the project of a new chat and paste the prompt. The chat shows a preview first. Write `Build it` to create the Astro files, then double-click `start-preview.bat`. `build-website.bat` makes the finished site in `dist`.
+The folder holds the design: [website](website). The AI writes only `src\site.json`, which holds all texts, prices, icons and search words for the photos. Keep a copy of the untouched folder if you want to make a second website.
 
-Without a free [Web3Forms](https://web3forms.com/) key, the form says that nothing was sent.
-
-## Verification
-
-The edits that the website prompt describes were made by hand in the template: it built without errors with Node.js 26.15.1 on Linux. Neither prompt has been run with Qwen4 on the PCs yet.
+- **Style:** `workshop`, `poster`, `editorial` or `night`. After a change of style, close the preview and start it again.
+- **Photos:** they come from Wikimedia Commons, and only pictures that people there marked as featured or quality. The page **Photo credits** names the photographers, as the licenses ask. Look at every photo before you publish the website: a search can choose a wrong one, or one with a brand. For an own photo, put the file in `src\photos` and write its name, for example `shop.jpg`, instead of the search words.
+- **Form:** without a free [Web3Forms](https://web3forms.com/) key, it says that nothing was sent.
+- **Publish:** `build-website.bat` makes the finished website in `dist`. A web address needs a hosting service.

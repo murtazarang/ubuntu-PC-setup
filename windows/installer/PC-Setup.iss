@@ -17,7 +17,7 @@
 [Setup]
 AppId=PCSetup
 AppName=PC Setup
-AppVersion=1.3.0
+AppVersion=1.4.0
 AppPublisher=PC Setup
 ; Always Program Files: a task with administrator rights runs these scripts, so no one else may change them.
 DefaultDirName={autopf}\PC Setup
@@ -41,6 +41,7 @@ SolidCompression=yes
 Type: filesandordirs; Name: "{app}\windows"
 Type: filesandordirs; Name: "{app}\local_ai"
 Type: filesandordirs; Name: "{app}\assets"
+Type: filesandordirs; Name: "{app}\docs"
 
 [Files]
 ; First, because InitializeSetup needs it before anything is installed.
@@ -64,6 +65,9 @@ Source: "..\Install-SignalRgbEffects.ps1"; DestDir: "{app}\windows"; Flags: igno
 Source: "..\Set-SignalRgbLayout.ps1"; DestDir: "{app}\windows"; Flags: ignoreversion
 Source: "..\signalrgb\layouts.json"; DestDir: "{app}\windows\signalrgb"; Flags: ignoreversion
 Source: "..\signalrgb\effects\*.html"; DestDir: "{app}\windows\signalrgb\effects"; Flags: ignoreversion
+Source: "..\Install-Examples.ps1"; DestDir: "{app}\windows"; Flags: ignoreversion
+Source: "..\..\docs\prompts\*.txt"; DestDir: "{app}\docs\prompts"; Flags: ignoreversion
+Source: "..\..\docs\prompts\website\*"; DestDir: "{app}\docs\prompts\website"; Flags: ignoreversion recursesubdirs
 Source: "..\Install-UnslothAI.ps1"; DestDir: "{app}\windows"; Flags: ignoreversion
 Source: "..\..\local_ai\unsloth_skills.py"; DestDir: "{app}\local_ai"; Flags: ignoreversion
 Source: "..\..\local_ai\unsloth_settings.py"; DestDir: "{app}\local_ai"; Flags: ignoreversion
@@ -102,6 +106,7 @@ Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /TN ""PC Setup"" /F"; Flags
 Type: filesandordirs; Name: "{app}\windows"
 Type: filesandordirs; Name: "{app}\local_ai"
 Type: filesandordirs; Name: "{app}\assets"
+Type: filesandordirs; Name: "{app}\docs"
 
 [Code]
 function InitializeSetup: Boolean;

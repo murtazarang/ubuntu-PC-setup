@@ -13,5 +13,6 @@ if not exist node_modules (
     exit /b 1
   )
 )
+call npm run photos
 call npm run dev -- --open
 pause
