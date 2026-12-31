@@ -13,7 +13,7 @@ The essay prompt does not make an AI text undetectable and does not check facts 
 
 1. In Unsloth, select **Choose project**, then **Open folder**, and open `Websites\my-website` in your user folder.
 2. Paste the prompt. When the AI asks for permission, select **Always allow**.
-3. Double-click `start-preview.bat` in the folder. It loads the photos, which takes one to three minutes the first time, and opens the website in the browser.
+3. Double-click `start-preview.bat` in the folder. It loads the photos, which takes one to three minutes the first time, and opens the website in the browser. If Windows Security asks about Node.js, select **Cancel**: the preview only runs on this PC.
 
 The folder holds the design: [website](website). The AI writes only `src\site.json`, which holds all texts, prices, icons and search words for the photos. Keep a copy of the untouched folder if you want to make a second website.
 
