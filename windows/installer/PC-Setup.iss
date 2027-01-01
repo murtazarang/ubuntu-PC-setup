@@ -17,7 +17,7 @@
 [Setup]
 AppId=PCSetup
 AppName=PC Setup
-AppVersion=1.4.0
+AppVersion=1.5.0
 AppPublisher=PC Setup
 ; Always Program Files: a task with administrator rights runs these scripts, so no one else may change them.
 DefaultDirName={autopf}\PC Setup

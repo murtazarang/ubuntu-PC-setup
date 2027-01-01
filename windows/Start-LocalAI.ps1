@@ -14,8 +14,9 @@ $app = Join-Path $env:LOCALAPPDATA 'Unsloth Studio (Desktop)\unsloth-studio.exe'
 $log = Join-Path $PSScriptRoot 'engine.log'
 $basalt = Join-Path $env:LOCALAPPDATA 'PCSetup\basalt'
 $strata = Join-Path $env:LOCALAPPDATA 'Strata\terminal\current\bin\strata.cmd'
-# An engine that works must not change by itself.
+# An engine that works must not change by itself. The first switch does not stop the update check of Strata's own setup step.
 $env:STRATA_NO_AUTO_UPDATE = '1'
+$env:STRATA_NO_ACQUIRE = '1'
 
 function Test-Engine {
     try { return [bool](Invoke-RestMethod -Uri "$url/health" -TimeoutSec 3).loaded } catch { return $false }

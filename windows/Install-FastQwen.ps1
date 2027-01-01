@@ -55,10 +55,13 @@ function Install-Strata {
     $strata = Join-Path $env:LOCALAPPDATA 'Strata\terminal\current\bin\strata.cmd'
     $env:STRATA_NO_PATH = '1'
     $env:STRATA_NO_AUTO_UPDATE = '1'
+    # Strata takes its engine from the newest release unless this names another one. Engine 0.1.100 of the next release
+    # wrote random text on two RTX 3060s; 0.1.99 of this release works.
+    $env:STRATA_UPDATE_FEED = 'https://github.com/Niko1221/Strata/releases/download/v0.2.47'
     if (-not (Test-Path -LiteralPath $strata)) {
         Write-Host 'Installing Strata ...'
         # Its installer checks the signature of everything it downloads from this release.
-        $env:STRATA_FEED = 'https://github.com/Niko1221/Strata/releases/download/v0.2.47'
+        $env:STRATA_FEED = $env:STRATA_UPDATE_FEED
         $installer = Join-Path ([IO.Path]::GetTempPath()) 'strata-install.ps1'
         Invoke-WebRequest -Uri "$env:STRATA_FEED/install.ps1" -OutFile $installer -MaximumRetryCount 3 -RetryIntervalSec 10
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $installer
@@ -72,7 +75,9 @@ function Install-Strata {
     $options = if ($Hardware -eq 'Intel') {
         # The Arc engine cannot read this model file directly (Niko1221/Strata#12320), so Strata prepares a copy.
         $env:STRATA_QWEN4_DIRECT_GGUF = '0'
-        '--context', '262144', '--drafting', 'dflash2'
+        # RAM holds only the experts that are not on the card, so 6 GB stay free with 32 GB of RAM. The engine must not lock
+        # this copy for the card: with 262144 and with 196608 tokens it then stopped with UR_RESULT_ERROR_OUT_OF_DEVICE_MEMORY.
+        '--context', '262144', '--drafting', 'dflash2', '--set', 'resident-experts=on', '--set', 'STRATA_RESIDENT_PIN=0'
     } else { '--context', '524288', '--gpu', '0,1' }
     Write-Host 'Preparing Qwen4 for Strata. The first time takes about ten minutes ...'
     & $strata launch --model-path $model.FullName --parallel 1 --vision on --port 8090 --access local @options --save-preset Qwen4 --restart --yes --no-tui

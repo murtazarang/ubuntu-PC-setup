@@ -28,7 +28,7 @@ They follow the [llama.cpp guide for models larger than the card](https://github
 | --- | --- | --- | ---: | ---: | ---: | ---: |
 | RTX 3080 | [Basalt-Ampere](https://github.com/dunkman/Basalt-Ampere) 0.12.0-ampere.2 | `Qwen4-35B-A3B-NVFP4.basalt`, 34.4 GB more to download | 262,144 | 120 to 128 | 76 | 5,568 |
 | 2× RTX 3060 | [Strata](https://github.com/Niko1221/Strata) 0.2.47 | `UD-Q6_K_XL`, as for Unsloth | 524,288 | 87 to 93 | 68 | 1,691 |
-| Arc B580 | [Strata](https://github.com/Niko1221/Strata) 0.2.47 | `UD-Q4_K_M`, as for Unsloth | 262,144 | 60 to 64 | 52 | 1,835 |
+| Arc B580 | [Strata](https://github.com/Niko1221/Strata) 0.2.47 | `UD-Q4_K_M`, as for Unsloth | 262,144 | 45 to 53 | 43 | 1,100 |
 
 Speeds are tokens per second, measured once on each PC. Unsloth's own engine wrote 36 to 40 on the NVIDIA PCs and 20 to 24 on the Arc B580.
 
@@ -38,7 +38,11 @@ Speeds are tokens per second, measured once on each PC. Unsloth's own engine wro
 
 The engine listens only on this PC, at `http://127.0.0.1:8090/v1`. Setup adds it to Unsloth as the connection **Qwen4 on this PC**. The scripts and logs are in `%LOCALAPPDATA%\PCSetup\local-ai`. Strata does not update itself here.
 
-Known limits: on the Arc B580 PC, about 3.5 GB of RAM stays free while the model is loaded. On the RTX 3080, the DFlash 2 drafter is not used, because it [froze a similar PC](https://github.com/dunkman/Basalt-Ampere/issues/98).
+Strata stays at engine 0.1.99: on two RTX 3060s, engine 0.1.100 [writes wrong text](https://github.com/Niko1221/Strata/issues/12845).
+
+On the Arc B580 PC, the RAM holds only the part of the model that is not on the graphics card (`--resident-experts`, with `STRATA_RESIDENT_PIN=0`). About 6.5 GB of the 32 GB stay free with Unsloth open, also after 213,000 tokens; without this setting it was less than 3 GB, and writing was faster (71 instead of 53). For a few seconds during the start, almost no RAM is free.
+
+Known limit: on the RTX 3080, the DFlash 2 drafter is not used, because it [froze a similar PC](https://github.com/dunkman/Basalt-Ampere/issues/98).
 
 ## First use
 
